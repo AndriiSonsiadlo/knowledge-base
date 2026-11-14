@@ -118,9 +118,7 @@ bandwidth-limited well below what a newer-generation NVMe drive achieves, even t
 | Aspect | HDD | SATA SSD | NVMe SSD |
 |---|---|---|---|
 | Mechanism | Spinning platters, moving head | NAND flash | NAND flash |
-| Random read latency | ~5-10 ms | ~50-100 µs | ~10-50 µs |
 | Interface | SATA/SAS | SATA (AHCI) | PCIe (NVMe protocol) |
-| Typical IOPS | ~100-200 | ~90,000 | ~500,000+ |
 | Failure mode | Mechanical wear | Flash cell wear (limited write cycles) | Flash cell wear |
 | Cost per GB | Lowest | Medium | Highest |
 

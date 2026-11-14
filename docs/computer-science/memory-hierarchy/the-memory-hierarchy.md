@@ -29,17 +29,16 @@ everything from RAM upward loses its contents when the machine loses power, and 
 survives. That boundary is why [filesystems](../storage/filesystems-basics.md) and database
 [durability](../databases/transactions-and-acid.md) are hard problems rather than bookkeeping.
 
-| Tier | Approx. size | Approx. latency | Volatile? |
+| Tier | Relative size | Relative latency | Volatile? |
 |---|---|---|---|
-| CPU registers | Bytes | < 1 cycle | Yes |
-| L1/L2/L3 cache | KB-MB | 4-40 cycles | Yes |
-| DRAM (RAM) | GB | ~100-300 cycles | Yes |
-| SSD/NVMe | GB-TB | ~10,000-100,000 cycles | No |
-| HDD | TB | ~10,000,000+ cycles | No |
+| CPU registers | Smallest | Fastest | Yes |
+| L1/L2/L3 cache | Small | Fast | Yes |
+| DRAM (RAM) | Large | Slower | Yes |
+| SSD/NVMe | Larger | Much slower | No |
+| HDD | Largest | Slowest | No |
 
-Each tier down is roughly 10-1000x larger and slower than the one above it — the difference between
-an L1 cache hit and a disk access is comparable to the difference between one second and several
-weeks.
+Each tier down is larger, slower and cheaper per bit than the one above it. Exact latencies depend on
+the processor and device; read them from the vendor's documentation rather than a rule-of-thumb table.
 
 ## Why It Matters
 
