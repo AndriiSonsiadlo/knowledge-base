@@ -155,6 +155,10 @@ Choose the simplest presentation that works. Plain prose, lists, and tables firs
 | Show a real thing (hardware, profiler output, vendor diagram) | `<Figure>` (credit only for official sources, see `CLAUDE.md`) |
 | Sequence of messages, state machine, dense graph | Mermaid (`sequenceDiagram`, `stateDiagram-v2`). Fallback only. |
 | Worked example whose state changes step by step | `<Walkthrough>` (see below) |
+| Algorithm state on an array, played/scrubbed frame by frame | `<Trace>` (see below) |
+| "What happens if I change X?" (parameters drive a live view) | `<Simulator>` + `<SimBars>` (see below) |
+| Retrieval practice: put steps/layers in order, match pairs | `<Arrange>` (see below) |
+| Show the path a request/packet/data takes | `<Diagram flow>` / `<DiagramArrow flow>` |
 | Signal timing | WaveDrom fence |
 | Alternatives / per-platform variants of the same content | `<Tabs>` (`groupId` to sync choices across the page) |
 | Optional depth, long derivations, full listings | `<details><summary>` |
@@ -190,7 +194,8 @@ Composable, real-text diagrams: rounded cards, dotted group frames, labelled arr
 - `<Diagram>` stacks children top to bottom; `accent` is `green | blue | amber | violet`.
 - `<DiagramNode>`: `title`, `icon`, body as children; `variant="pill"` for the focal concept; `accent` highlights one node; `dashed` for optional/external.
 - `<DiagramGroup label>` is a framed side-by-side set; `<DiagramRow>` is the same without the frame.
-- `<DiagramArrow>`: `label`, `icon`, `dashed`; `direction="right"` inside rows.
+- `<DiagramArrow>`: `label`, `icon`, `dashed`; `direction="right"` inside rows; `flow` animates that one arrow.
+- `<Diagram flow>` sends a pulse along every arrow in reading order, with a Pause button. Use it when the order of travel is the point (request path, cache miss, packet through layers). Under reduced motion the arrows are drawn in the accent instead.
 - Keep it to what the text discusses: ~3–9 nodes. Highlight one thing, not everything.
 
 ### `<Walkthrough>`
@@ -219,6 +224,54 @@ Union-find merges `{A}` and `{B}` into <StepChange>`{A,B}`</StepChange>.
 - **Mark what changed** in each step: `<StepChange>` (optional `label`, default "changed") for inline values, `{N}` or `// highlight-next-line` for code lines, and `<DiagramNode accent>` for diagram parts.
 - Keep steps comparable in size, at one change of state per step.
 - **Headings inside a step must be `####` or lower** (or just bold text). Site search splits pages at `#`–`###`, so a `###` inside a step cuts every later step out of the search index. Headings inside steps can be linked to: opening the link switches to that step. In `.mdx` files, escape custom heading ids as `\{#id\}`.
+
+### `<Trace>`
+
+Step-through animator for an algorithm working on an array: play, pause, step, scrub (arrow keys work). Cells that move slide to their new slot. Each frame is a snapshot; a frame without `cells` keeps the previous cells. All notes are also listed under "All steps as text".
+
+```mdx
+<Trace title="Insertion sort" accent="violet" speed={1200} frames={[
+  { cells: [5, 2, 4], marks: { 1: "i" }, active: [0, 1], vars: { key: 2 }, note: "Compare 2 with 5." },
+  { cells: [2, 5, 4], done: [0, 1], note: "2 slides left of 5." },
+  { range: [1, 2], note: "Only indices 1..2 are still live." },
+]} />
+```
+
+- Frame fields: `cells` (values), `marks` (index to pointer label shown under the cell), `active` (highlighted indices), `done` (settled), `range` (`[lo, hi]`; cells outside fade), `vars` (name/value chips), `note` (required in practice: it is the text alternative).
+- Use for sorting, searching, two pointers, sliding window, stacks, heaps-as-arrays. Use `<Walkthrough>` instead when each step needs prose, code, or a diagram.
+
+### `<Simulator>` and `<SimBars>`
+
+Parameters (sliders or selects) drive a live view computed from them. The child is a function of the current values and returns any JSX: `<SimBars>`, a `<Diagram>`, an inline SVG, a table.
+
+```mdx
+<Simulator title="Amdahl's law" params={[
+  { id: "p", label: "Parallel fraction", min: 0, max: 1, step: 0.05, value: 0.9 },
+  { id: "n", label: "Cores", min: 1, max: 64, value: 8, unit: "cores" },
+  { id: "mode", label: "Show", value: "speed", options: [{ value: "speed", label: "Speedup" }, { value: "eff", label: "Efficiency" }] },
+]}>
+  {({ p, n }) => (
+    <SimBars items={[{ label: "Speedup", value: 1 / (1 - p + p / n), max: 20, highlight: true, format: (v) => `${v.toFixed(2)}x` }]} />
+  )}
+</Simulator>
+```
+
+- Param fields: `id`, `label`, `value` (initial), `min`/`max`/`step`, `unit`, `format(v)`, `hint`, or `options: [{ value, label }]` for a select. A Reset button restores initial values.
+- `<SimBars items>`: `label`, `value`, `max`, `highlight`, `unit`, `format(v)`.
+- The model must be real: formulas from a cited source, numbers labelled as illustrative where they are. Keep the view pure (no timers, no randomness) so the server HTML matches.
+
+### `<Arrange>`
+
+Retrieval exercise: the reader drags shuffled cards into the right order, or next to fixed labels, then presses Check. Keyboard: focus a card, Space to pick up, Arrow Up/Down to move, Space to drop.
+
+```mdx
+<Arrange title="Order the TCP/IP layers, top to bottom" items={["Application", "Transport", "Internet", "Link"]} />
+<Arrange title="Match structure to lookup cost" slots={["Hash table", "Balanced BST", "Linked list"]} items={["O(1) average", "O(log n)", "O(n)"]} />
+```
+
+- `items` is the correct order; `slots` (optional, same length) turns it into a matching exercise. Items must be unique strings.
+- Put it after the explanation, before `<Recall>`: it tests recall, it does not teach.
+- All four kit components take `title`, `caption`, and `accent` (`green | blue | amber | violet`).
 
 Rules:
 - Never hide essential information inside `<details>` or a non-default tab.
