@@ -98,7 +98,7 @@ Every line above is where implementations go wrong:
 
 | Detail | Why it matters |
 |---|---|
-| `lo + (hi - lo) // 2` | `(lo + hi) // 2` overflows for large arrays in fixed-width integer languages — see [Integers & Two's Complement](../../bit-manipulation/integers-and-twos-complement.md) for why `lo + hi` can exceed the type's range while neither `lo` nor `hi` does. This was the JDK bug. |
+| `lo + (hi - lo) // 2` | `(lo + hi) // 2` overflows for large arrays in fixed-width integer languages — see [Integers & Two's Complement](../../data-representation/integers-and-twos-complement.md) for why `lo + hi` can exceed the type's range while neither `lo` nor `hi` does. This was the JDK bug. |
 | `while lo <= hi` | With inclusive bounds, `lo == hi` still holds one unchecked element. `<` skips it. |
 | `mid + 1` / `mid - 1` | Assigning `lo = mid` when `lo == mid` loops forever. The ±1 guarantees the range shrinks. |
 

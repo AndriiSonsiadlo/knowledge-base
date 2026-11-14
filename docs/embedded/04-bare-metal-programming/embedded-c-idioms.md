@@ -13,7 +13,7 @@ Embedded C is the same language as any other C. What differs is which of its und
 The mental model: **an embedded idiom is a way of writing something so that the thing the standard leaves open cannot hurt you.** Every entry below is a small piece of syntax that trades a little verbosity for the removal of an entire failure mode — usually one that is invisible until the code is ported, the compiler is upgraded, or the optimiser gets smarter.
 
 :::info[Prerequisites]
-[Register-Level Programming](./register-level-programming.md) covers memory-mapped I/O and the field-clear-then-set idiom, which the bitfield section here argues against replacing with language features. [Integers and Two's Complement](../../computer-science/bit-manipulation/integers-and-twos-complement.md) owns integer representation, promotion and overflow — the mechanics under several of the traps below. [What `volatile` Does and Does Not Do](./volatile-and-the-compiler.md) is a prerequisite for anything touching hardware.
+[Register-Level Programming](./register-level-programming.md) covers memory-mapped I/O and the field-clear-then-set idiom, which the bitfield section here argues against replacing with language features. [Integers and Two's Complement](../../computer-science/data-representation/integers-and-twos-complement.md) owns integer representation, promotion and overflow — the mechanics under several of the traps below. [What `volatile` Does and Does Not Do](./volatile-and-the-compiler.md) is a prerequisite for anything touching hardware.
 :::
 
 ## The idioms and what each one prevents
@@ -195,7 +195,7 @@ static void put_be32(uint8_t *p, uint32_t v)
 }
 ```
 
-Note the casts on the way in. Without `(uint32_t)`, `p[0]` is a `uint8_t` that gets promoted to `int`, and `p[0] << 24` shifts a value into the sign bit of a 32-bit signed `int` — undefined behaviour, and on a 16-bit `int` target it is a guaranteed zero. This is the integer-promotion trap and it turns up everywhere in byte-fiddling code; [Integers and Two's Complement](../../computer-science/bit-manipulation/integers-and-twos-complement.md) has the general rules.
+Note the casts on the way in. Without `(uint32_t)`, `p[0]` is a `uint8_t` that gets promoted to `int`, and `p[0] << 24` shifts a value into the sign bit of a 32-bit signed `int` — undefined behaviour, and on a 16-bit `int` target it is a guaranteed zero. This is the integer-promotion trap and it turns up everywhere in byte-fiddling code; [Integers and Two's Complement](../../computer-science/data-representation/integers-and-twos-complement.md) has the general rules.
 
 Do not reach for a union to do this. Type-punning through a union is defined in C but is *reading the host's byte order*, which is exactly the dependency you are trying to remove. And do not reach for `htonl` unless you know where it came from — it is a POSIX networking function, not a C one, and the version in your vendor stack may or may not be a no-op.
 
@@ -264,7 +264,7 @@ Three habits, each about ten seconds of typing:
 - [Register-Level Programming](./register-level-programming.md) — the shift-and-mask register idiom that this page argues against replacing with bitfields, and the read-modify-write rules for status registers.
 - [Critical Sections and Atomicity](./critical-sections-and-atomicity.md) — why a bitfield assignment being a read-modify-write matters when an ISR touches the same register.
 - [Memory Sections](../03-toolchain-and-build/memory-sections.md) — where `const`, `static` and initialised data actually land, and the flash-versus-RAM consequence of each.
-- [Integers and Two's Complement](../../computer-science/bit-manipulation/integers-and-twos-complement.md) — integer promotion, signedness and overflow: the mechanics behind the `1U << 31` and `p[0] << 24` traps above.
+- [Integers and Two's Complement](../../computer-science/data-representation/integers-and-twos-complement.md) — integer promotion, signedness and overflow: the mechanics behind the `1U << 31` and `p[0] << 24` traps above.
 - [Stack Usage and Overflow](./stack-usage-and-overflow.md) — why "pass a pointer, not a struct by value" is a stack-budget idiom as well as a performance one.
 
 ## References

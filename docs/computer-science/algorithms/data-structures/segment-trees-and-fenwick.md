@@ -93,7 +93,7 @@ A Fenwick tree stores the same information with no explicit tree and no pointers
 lowest set bit: in two's-complement, `-i` is `~i + 1`, so every bit of `i` below its lowest set bit is
 flipped from 0 to 1 in `~i` and then carried back to 0 by the `+1`, while the lowest set bit itself and
 everything above it survive the flip — `i & -i` keeps exactly that one bit (see
-[Integers & Two's Complement](../../bit-manipulation/integers-and-twos-complement.md) for the full
+[Integers & Two's Complement](../../data-representation/integers-and-twos-complement.md) for the full
 two's-complement derivation). For `i = 12 = 0b1100`, `-12 = 0b...110100`, and `12 & -12 = 0b0100 = 4`.
 
 <Figure src="/img/cs/algorithms/fenwick-tree.png"

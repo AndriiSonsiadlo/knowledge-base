@@ -218,7 +218,7 @@ int main() {
   and `b` are both close to 2^63 -- the product itself, not the final residue, is what overflows.
   C++ code that will run with `m` near the limit of a 64-bit type needs a widening multiply
   (`__int128`, shown above) or a "Russian peasant" modular multiply that never forms the full
-  product. See [Integers & Two's Complement](../../bit-manipulation/integers-and-twos-complement.md)
+  product. See [Integers & Two's Complement](../../data-representation/integers-and-twos-complement.md)
   for what silently wrapping around actually looks like. Python has no such trap: its `int` is
   arbitrary precision, so `(a * b) % m` is always exact regardless of magnitude.
 - **Negative results from C++'s `%`.** C++'s `%` can return a negative value when its left operand
@@ -278,7 +278,7 @@ no-inverse case explicitly instead of failing silently.
 - [Math & Number Theory](./intro.md) — the folder's map of where this arithmetic surfaces elsewhere.
 - [Primes & Sieves](./primes-and-sieves.md) — the previous page's sieve, and where fast exponentiation
   reappears inside probabilistic primality tests.
-- [Integers & Two's Complement](../../bit-manipulation/integers-and-twos-complement.md) — the
+- [Integers & Two's Complement](../../data-representation/integers-and-twos-complement.md) — the
   overflow behavior this page's modular-multiply warning depends on.
 - [Naive Matching & Rabin-Karp](../strings-and-text/naive-matching-and-rabin-karp.md) — the rolling
   hash that applies this page's modular multiply once per slide.

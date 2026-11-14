@@ -277,7 +277,7 @@ whose reads all happen after the writes.
 
 - **Integer overflow in C++.** A prefix array outgrows `int` long before the input looks large, and
   the result is a silently wrong query rather than an error — accumulate into `long long`. See
-  [integers and two's complement](../../bit-manipulation/integers-and-twos-complement.md). Python's
+  [integers and two's complement](../../data-representation/integers-and-twos-complement.md). Python's
   `int` is arbitrary precision, so the failure mode does not exist there.
 - **The stale prefix.** Mutating `a[i]` after building `P` leaves every `P[j]` for `j > i` wrong and
   nothing complains — queries return plausible wrong numbers. Mutable data wants a Fenwick or segment
@@ -335,5 +335,5 @@ difference array; interleaved, a Fenwick tree — the $O(\log n)$ is the price o
 - [Two Pointers & Sliding Window](./two-pointers-and-sliding-window.md) — the other way to kill an $O(n^{2})$ range enumeration, for contiguous, monotone ranges.
 - [Problem-Solving Patterns](./intro.md) — where this pattern sits among the others.
 - [Arrays](../data-structures/arrays.md) — the contiguous layout that makes the $O(n)$ build a single cache-friendly pass.
-- [Integers & Two's Complement](../../bit-manipulation/integers-and-twos-complement.md) — the overflow that silently corrupts a C++ prefix array.
+- [Integers & Two's Complement](../../data-representation/integers-and-twos-complement.md) — the overflow that silently corrupts a C++ prefix array.
 - [Segment Trees & Fenwick Trees](../data-structures/segment-trees-and-fenwick.md) — what to reach for once the array starts changing.

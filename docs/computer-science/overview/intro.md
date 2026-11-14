@@ -57,7 +57,7 @@ network, which is why buses and I/O get their own section.
 This is deliberately **bottom-up on hardware, then up through the OS into networked systems**,
 because later sections assume you know what a register, a cache, and a page fault are.
 
-1. **[Data Representation](../bit-manipulation/intro.md)** — how numbers, text, and bits encode information.
+1. **[Data Representation](../data-representation/intro.md)** — how numbers, text, and bits encode information.
 2. **[CPU & Processor Architecture](../cpu-architecture/intro.md)** — how instructions actually execute.
 3. **[Memory Hierarchy & RAM](../memory-hierarchy/intro.md)** — where data lives while a program runs.
 4. **[Storage: HDD, SSD & NVMe](../storage/intro.md)** — where data lives when the power is off.
@@ -101,6 +101,6 @@ Knowing the stack lets you jump to the right layer instead of guessing at the to
 
 ## Related Pages
 
-- [Data Representation](../bit-manipulation/intro.md)
+- [Data Representation](../data-representation/intro.md)
 - [CPU & Processor Architecture](../cpu-architecture/intro.md)
 - [Operating Systems](../operating-systems/intro.md)

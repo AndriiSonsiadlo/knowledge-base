@@ -24,7 +24,7 @@ question about *how* the code builds it, not about the string type itself.
 :::info[Prerequisites]
 None beyond basic loop and complexity reading. If "character" needs a precise definition (a byte? a
 code point? a grapheme?) before any of this matters, see
-[Character Encoding](../../bit-manipulation/character-encoding.md) first — encoding is a separate
+[Character Encoding](../../data-representation/character-encoding.md) first — encoding is a separate
 concern from the cost model here and is not repeated on this page.
 :::
 
@@ -239,5 +239,5 @@ property of the algorithm, not an accident of one interpreter's memory managemen
 - [Strings & Text Introduction](./intro.md) — why alphabet size, immutability, and comparison cost define this whole folder.
 - [Naive Matching & Rabin-Karp](./naive-matching-and-rabin-karp.md) — where an $O(m)$ comparison, done once per alignment, becomes the $O(nm)$ baseline this folder improves on.
 - [KMP & the Z-Algorithm](./kmp-and-z-algorithm.md) — a matcher that gets its worst-case bound precisely by never re-comparing a character it has already seen.
-- [Character Encoding](../../bit-manipulation/character-encoding.md) — what a "character" is, a separate question from what it costs to build or compare one.
+- [Character Encoding](../../data-representation/character-encoding.md) — what a "character" is, a separate question from what it costs to build or compare one.
 - [Amortized Analysis](../complexity/amortized-analysis.md) — the general technique behind dynamic-array growth, and why it does not rescue a naive string-concatenation loop.

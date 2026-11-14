@@ -25,7 +25,7 @@ reasoning.
 | Icon | Section | What it covers |
 |:----:|---------|----------------|
 | <Icon icon="lucide:book-open" inline /> | [Overview](./overview/intro.md) | The abstraction-layer mental model and reading order |
-| <Icon icon="lucide:binary" inline /> | [Data Representation](./bit-manipulation/intro.md) | Binary/hex, two's complement, bitwise techniques |
+| <Icon icon="lucide:binary" inline /> | [Data Representation](./data-representation/intro.md) | Binary/hex, two's complement, bitwise techniques |
 | <Icon icon="lucide:cpu" inline /> | [CPU & Processor Architecture](./cpu-architecture/intro.md) | ISA, fetch-decode-execute, pipelining, superscalar/OoO, multicore |
 | <Icon icon="lucide:memory-stick" inline /> | [Memory Hierarchy & RAM](./memory-hierarchy/intro.md) | Registers, caches, DRAM, virtual memory |
 | <Icon icon="lucide:hard-drive" inline /> | [Storage: HDD, SSD & NVMe](./storage/intro.md) | Magnetic disks, NAND flash, storage interfaces |

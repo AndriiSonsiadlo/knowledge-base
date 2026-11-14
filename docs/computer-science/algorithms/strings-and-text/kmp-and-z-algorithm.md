@@ -31,7 +31,7 @@ a string, how far it agrees with the string's own start — and the two are inte
 :::info[Prerequisites]
 Comfortable with [arrays](../data-structures/arrays.md) and 0-based index arithmetic. Nothing here
 depends on character encodings, but if the "characters" are Unicode see
-[character encoding](../../bit-manipulation/character-encoding.md) — KMP compares code units, and
+[character encoding](../../data-representation/character-encoding.md) — KMP compares code units, and
 what counts as one character is your decision to make before the comparison.
 :::
 

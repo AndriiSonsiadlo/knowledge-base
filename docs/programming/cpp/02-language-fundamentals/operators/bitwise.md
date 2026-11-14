@@ -13,7 +13,7 @@ need them for flag sets (several on/off options packed into one integer), masks,
 packed file formats and hashing. This page is the C++ operator reference: what each operator does,
 and the type and shift rules that make bit code go wrong. Algorithmic tricks (isolating the lowest
 set bit, counting bits by hand) are in
-[Bit Manipulation Techniques](../../../../computer-science/bit-manipulation/techniques.md).
+[Bit Manipulation Techniques](../../../../computer-science/data-representation/techniques.md).
 
 **Prerequisites:** [Arithmetic Operators](./arithmetic.md) (integer promotion),
 [Fundamental Types](../../03-types-and-values/fundamental-types.md).
@@ -134,6 +134,6 @@ functions compile to single instructions where the CPU has them.
 
 ## Related
 
-- [Bit Manipulation Techniques](../../../../computer-science/bit-manipulation/techniques.md) — algorithms built on these operators
+- [Bit Manipulation Techniques](../../../../computer-science/data-representation/techniques.md) — algorithms built on these operators
 - [Logical Operators](./logical.md) — `&&` and `||`
 - [Signedness](../../03-types-and-values/signedness.md) — signed vs unsigned representation

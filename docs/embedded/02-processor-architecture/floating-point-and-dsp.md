@@ -19,7 +19,7 @@ The mental model that resolves it has three levels, and every arithmetic express
 The FPU is a coprocessor bolted to the side of the core, it is **disabled at reset**, and on the Cortex-M4 it is **single precision only**. Those three facts generate most of the surprises on this page.
 
 :::info[Prerequisites]
-[Floating Point Representation](../../computer-science/bit-manipulation/floating-point.md) owns IEEE 754 itself — sign, exponent, mantissa, rounding, why `0.1` is not `0.1`. This page assumes it and covers what a Cortex-M does with it. [The Cortex-M Family](./arm-cortex-m-profiles.md) covers which cores have an FPU at all; [The Register Model](./cortex-m-register-model.md) covers the extended exception frame that floating-point context creates.
+[Floating Point Representation](../../computer-science/data-representation/floating-point.md) owns IEEE 754 itself — sign, exponent, mantissa, rounding, why `0.1` is not `0.1`. This page assumes it and covers what a Cortex-M does with it. [The Cortex-M Family](./arm-cortex-m-profiles.md) covers which cores have an FPU at all; [The Register Model](./cortex-m-register-model.md) covers the extended exception frame that floating-point context creates.
 :::
 
 ## Which cores have what
@@ -153,7 +153,7 @@ Two more that cost time rather than cycles. **Stack budgets computed before anyo
 - [The Register Model](./cortex-m-register-model.md) — the extended 104-byte exception frame, `CONTROL.FPCA`, and `EXC_RETURN` bit 4 with its inverted polarity.
 - [SysTick and the Core Peripherals](./systick-and-core-peripherals.md) — the DWT cycle counter, which is how you replace this page's estimates with measurements from your own board.
 - [The Memory Protection Unit](./the-mpu.md) — `MLSPERR`, the fault that only exists because lazy stacking defers a write.
-- [Floating Point Representation](../../computer-science/bit-manipulation/floating-point.md) — IEEE 754 itself: what single versus double precision actually buys in range and accuracy.
+- [Floating Point Representation](../../computer-science/data-representation/floating-point.md) — IEEE 754 itself: what single versus double precision actually buys in range and accuracy.
 
 ## References
 

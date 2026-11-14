@@ -13,7 +13,7 @@ A peripheral is a piece of digital logic sitting on the same bus as your RAM. It
 The mental model worth internalising: **a register is not a variable.** It happens to be reachable through a pointer, and C will happily let you treat it like storage, but almost every intuition you have about storage is wrong here. Reading it twice can give different answers. Writing it can have effects far away and no effect on what you read back. Some registers clear a bit when you write a `1` to it; some clear when you *read* them; some are write-only and read as zero. The compiler knows none of this, which is why the pointer must be `volatile` and why you must think about the exact sequence of accesses in a way you never do for ordinary C.
 
 :::info[Prerequisites]
-[Bit Manipulation Techniques](../../computer-science/bit-manipulation/techniques.md) owns masking, shifting, and the bitwise idioms themselves — this page assumes them and only covers what changes when the target is hardware. [The Cortex-M Memory Map](../02-processor-architecture/memory-map-and-bit-banding.md) establishes why the peripheral region behaves differently from SRAM. [Your First Bare-Metal Blink](./your-first-bare-metal-blink.md) is the working program this page generalises.
+[Bit Manipulation Techniques](../../computer-science/data-representation/techniques.md) owns masking, shifting, and the bitwise idioms themselves — this page assumes them and only covers what changes when the target is hardware. [The Cortex-M Memory Map](../02-processor-architecture/memory-map-and-bit-banding.md) establishes why the peripheral region behaves differently from SRAM. [Your First Bare-Metal Blink](./your-first-bare-metal-blink.md) is the working program this page generalises.
 :::
 
 ## Where peripherals live
@@ -235,7 +235,7 @@ The same shape appears in `EXTI->PR`, `DMA->LIFCR`/`HIFCR`, and every peripheral
 - [What `volatile` Does and Does Not Do](./volatile-and-the-compiler.md) — why every pointer above is `volatile`, and the guarantees that qualifier does not give.
 - [CMSIS and Vendor HALs](./cmsis-and-vendor-hals.md) — the struct-overlay pattern above, standardised, plus the layers vendors build on top of it.
 - [The Cortex-M Memory Map](../02-processor-architecture/memory-map-and-bit-banding.md) — why the peripheral region is Device memory and what bit-banding offers instead of read-modify-write.
-- [Bit Manipulation Techniques](../../computer-science/bit-manipulation/techniques.md) — masking, shifting and the bitwise vocabulary this page assumes.
+- [Bit Manipulation Techniques](../../computer-science/data-representation/techniques.md) — masking, shifting and the bitwise vocabulary this page assumes.
 
 ## References
 
