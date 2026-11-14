@@ -8,81 +8,134 @@ tags: [computer-science, cpu, instruction-cycle]
 
 # The Fetch-Decode-Execute Cycle
 
+A program in memory is inert bytes. Something has to read those bytes one instruction at a time,
+work out what each one asks for, do it, and move on to the next. That loop is the
+**fetch-decode-execute cycle**, and it is the whole of what "running a program" means at the
+hardware level. Every later page in this section (pipelining, out-of-order execution, speculation)
+is a way of running this same loop faster without changing its visible result.
 
-Every instruction a CPU runs goes through the same basic loop: fetch it from memory, decode what it
-means, execute it, and store the result. This cycle, repeated billions of times per second, is the
-entire mechanism by which a stored-program computer "runs" software. Everything in later pages
-(pipelining, out-of-order execution) is an optimization of this same basic loop.
+**Prerequisites:** [Instruction Set Architecture](./instruction-set-architecture.md) (what an
+instruction and its encoding are).
 
-## Core Concepts
+## The parts involved
 
-| Stage | What happens |
-|---|---|
-| **Fetch** | Read the instruction at the address in the Program Counter (PC) from memory/cache into the CPU. |
-| **Decode** | Determine the operation and operands by interpreting the instruction's bit encoding. |
-| **Execute** | Perform the operation (ALU computation, memory access, or control-flow change). |
-| **Write-back** | Store the result in a register (or memory), and advance the PC to the next instruction. |
+Four pieces of hardware take part:
 
-## Mechanism
+- The **program counter (PC)**, a register holding the address of the next instruction. x86-64 calls
+  it `rip`; AArch64 and RISC-V call it `pc`.
+- **Memory** (in practice the instruction cache in front of it), which holds the instruction bytes.
+- The **control unit**, which decodes an instruction and drives the other parts.
+- The **register file** and the **ALU** (arithmetic logic unit), which hold operands and compute.
 
-```mermaid
-sequenceDiagram
-    participant PC as Program Counter
-    participant Mem as Memory / Cache
-    participant CU as Control Unit
-    participant ALU as ALU
-    participant Reg as Register File
+<Diagram flow title="One trip around the cycle" accent="green" caption="The pulse follows the order of work for one instruction. The last arrow returns to the start: the loop never ends while the CPU runs.">
+  <DiagramNode icon="target" title="1. Fetch">Read the bytes at the address in the PC.</DiagramNode>
+  <DiagramArrow label="instruction bytes" />
+  <DiagramNode icon="binary" title="2. Decode">Find the opcode and operands; read source registers.</DiagramNode>
+  <DiagramArrow label="operation + operand values" />
+  <DiagramNode icon="cpu" title="3. Execute" accent>ALU computes, or memory is read/written, or a branch target is computed.</DiagramNode>
+  <DiagramArrow label="result" />
+  <DiagramNode icon="inbox" title="4. Write back and update PC">Store the result; PC becomes the next address (or the branch target).</DiagramNode>
+  <DiagramArrow label="next instruction" dashed />
+  <DiagramNode variant="pill">Back to fetch</DiagramNode>
+</Diagram>
 
-    PC->>Mem: Fetch instruction at PC
-    Mem-->>CU: Instruction bits
-    CU->>CU: Decode opcode + operands
-    CU->>Reg: Read source registers
-    Reg-->>ALU: Operand values
-    CU->>ALU: Control signals (which operation)
-    ALU->>Reg: Write-back result
-    CU->>PC: Advance PC (or jump, if branch)
+Textbooks split the stages differently (the classic RISC teaching pipeline uses five: fetch, decode,
+execute, memory access, write-back). The number matters less than the fact that each stage is
+separate hardware doing a separate job.
+
+## The stages, one at a time
+
+1. **Fetch.** The CPU sends the PC to the instruction cache and receives the instruction bytes. On a
+   fixed-length ISA it reads exactly 4 bytes; on x86-64 it reads a window of bytes and lets the
+   decoder find where the instruction ends.
+2. **Decode.** The control unit splits the bits into fields (opcode, register numbers, immediate
+   values), reads the source registers, and decides which control signals the execute stage needs.
+3. **Execute.** Depending on the instruction: the ALU adds, compares or shifts; or the address of a
+   memory operand is computed and memory is read or written; or a branch condition is tested and the
+   target address is computed.
+4. **Write back and update the PC.** The result goes into the destination register. The PC is set to
+   the address right after this instruction, **unless** the instruction was a taken branch, in which
+   case it is set to the branch target.
+
+## Worked example: three instructions
+
+The program below adds 5 to `rax` repeatedly until `rax` is not zero. Treat each row as one full trip
+around the cycle (a non-pipelined CPU). Encodings are from GNU `as`; addresses are offsets.
+
+```text
+0x0:  48 01 d8        add  rax, rbx     ; rax = rax + rbx
+0x3:  48 85 c0        test rax, rax     ; set ZF if rax == 0
+0x6:  74 f8           je   0x0          ; if ZF, jump back to 0x0
+0x8:  ...
 ```
 
-Each of the four stages above corresponds to real hardware doing real work in a fixed slice of the
-CPU's clock cycle. A "non-pipelined" CPU completes all four stages for one instruction before
-starting the next — simple to reason about, but wasteful, because most of the hardware sits idle
-during any given stage. [Pipelining](./pipelining.md) fixes exactly this.
+<Walkthrough title="The PC through three instructions" accent="green" caption="Start: rax = 0, rbx = 0, so the loop runs again once. Watch the PC.">
+  <Step title="Cycle 1: add">
 
-## Practical Usage: Tracing an Instruction
+Fetch at PC `0x0`, bytes `48 01 d8`. Decode: ADD, source `rbx`, destination `rax`. Execute: 0 + 0 = 0.
+Write back `rax = 0`. PC <StepChange>`0x0 → 0x3`</StepChange> (instruction length 3).
 
-For the instruction `add rax, rbx` on x86-64:
+  </Step>
+  <Step title="Cycle 2: test">
 
-1. **Fetch** — CPU reads the byte sequence `48 01 D8` from the address the PC points to.
-2. **Decode** — Control unit determines: opcode = ADD, source = `rbx`, destination = `rax`.
-3. **Execute** — ALU computes `rax + rbx`.
-4. **Write-back** — Result is stored back into `rax`; PC increments to the next instruction's address.
+Fetch at `0x3`. `test` ANDs `rax` with itself and only sets flags: the result is 0, so the zero flag
+<StepChange>ZF = 1</StepChange>. No register is written. PC `0x3 → 0x6`.
 
-A **branch** instruction (e.g., `jmp`, `je`) changes step 4: instead of PC+1, the PC is set to the
-branch target address. This single fact — that branches change what "next instruction" means — is
-the root cause of most of the complexity in [pipelining](./pipelining.md) and
-[branch prediction](./superscalar-and-out-of-order-execution.md).
+  </Step>
+  <Step title="Cycle 3: je, taken">
 
-## Edge Cases & Pitfalls
+Fetch at `0x6`, bytes `74 f8`. `f8` is −8, a displacement relative to the *next* instruction (0x8).
+ZF is 1, so the branch is taken: PC <StepChange>`0x6 → 0x0`</StepChange>, not `0x8`.
 
-- **Interrupts and exceptions** insert themselves between cycles: after completing an instruction,
-  the CPU checks for pending interrupts (timer, I/O device, page fault) and may jump to an interrupt
-  handler instead of continuing the current program — this is how an [operating system](/knowledge-base/docs/computer-science/operating-systems)
-  regains control of the CPU.
-- A naive one-instruction-at-a-time cycle is easy to reason about but leaves most of the CPU idle at
-  any instant — real chips overlap stages of consecutive instructions (see [Pipelining](./pipelining.md)).
+  </Step>
+  <Step title="Cycle 4: add again">
+
+Fetch at `0x0` once more. The loop is just the PC being set backwards. Had `rax` been nonzero, `je`
+would have left the PC at `0x8` and execution would fall through.
+
+  </Step>
+</Walkthrough>
+
+The third step is the one that causes trouble for fast CPUs. Until the `je` has executed, the next
+PC is unknown: `0x0` or `0x8`. A CPU that wants to fetch the next instruction before the current one
+finishes has to guess. That is the problem [pipelining](./pipelining.md) runs into and
+[branch prediction](./superscalar-and-out-of-order-execution.md) solves.
+
+## Where interrupts fit
+
+Between finishing one instruction and fetching the next, the CPU checks for pending interrupts (a
+timer, a device). If one is pending and enabled, it saves the PC and jumps to a handler instead.
+This check is how an operating system regains control from a program that never calls it. The
+mechanism is covered in [Exceptions, Traps and Interrupts](./exceptions-traps-and-interrupts.md).
+
+## Misconceptions
+
+- **"One instruction per clock cycle."** The cycle described here is a logical sequence of steps,
+  not one clock tick. A simple CPU might spend several clock cycles on one instruction; a modern
+  core overlaps dozens of instructions at different stages and can finish more than one per clock.
+- **"The CPU executes the source code in order, so it runs in order."** The visible result matches
+  in-order execution. Inside, modern cores reorder freely; the
+  [out-of-order](./superscalar-and-out-of-order-execution.md) page shows how they keep the illusion.
+- **"PC + 1."** The PC advances by the instruction's length in bytes: 4 on AArch64, 1 to 15 on
+  x86-64.
+
+## Recall
+
+<Arrange title="Put one trip around the cycle in order" items={["Send PC to instruction cache", "Split bits into opcode and operand fields", "ALU computes or memory is accessed", "Write result to destination register", "Set PC to next address or branch target"]} />
+
+<Recall
+  invariant="The PC always names the next instruction. Every instruction ends by updating it: to the following address, or to a branch target."
+  costs={[["Straight-line instruction", "PC += instruction length"], ["Taken branch", "PC = target; next fetch unknown until it resolves"], ["Interrupt check", "between instructions"]]}
+  reachFor="Explaining what a CPU does at the lowest level, and why branches are the hard case for every speed-up that follows."
+  trap="Thinking of the stages as one clock tick each. They are a logical order; real cores overlap and reorder them." />
 
 ## References
 
-- Patterson & Hennessy, *Computer Organization and Design* — canonical treatment of the instruction
-  cycle and its hardware implementation.
-
-### Books & Videos
-
-- **[nand2tetris.org](https://www.nand2tetris.org/)**, Project 5 ("Computer Architecture") — builds a
-  working fetch-execute CPU from logic gates, making every stage in the diagram above something you
-  implement yourself rather than take on faith.
+- Patterson and Hennessy, *Computer Organization and Design*, RISC-V edition, chapter 4 (the processor: datapath and control).
+- Intel SDM Vol. 2, entries for `ADD`, `TEST` and `Jcc` (flag effects and rel8 displacement relative to the next instruction).
+- [nand2tetris](https://www.nand2tetris.org/), project 5: build a fetch-execute CPU from gates.
 
 ## Related Pages
 
-- [Instruction Set Architecture](./instruction-set-architecture.md)
-- [Pipelining](./pipelining.md)
+- [Pipelining](./pipelining.md): overlap the stages of consecutive instructions.
+- [Registers and Instructions](../assembly/registers-and-instructions.md): the x86-64 instructions used above, in practice.
