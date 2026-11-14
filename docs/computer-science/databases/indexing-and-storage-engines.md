@@ -14,7 +14,7 @@ Without an index, finding a row that matches a condition means reading every row
 an auxiliary data structure, maintained alongside the table, that lets the database jump almost
 directly to matching rows instead of scanning everything. Which data structure to use for that index
 is itself a deep design decision, and it's driven by the physical storage tradeoffs covered in
-[Storage: HDD, SSD & NVMe](../storage/intro.md) — sequential access is cheap, random access is
+[Storage: HDD, SSD & NVMe](/knowledge-base/docs/computer-science/storage) — sequential access is cheap, random access is
 expensive, and every indexing scheme is ultimately trying to convert random work into sequential work.
 
 ## Core Concepts
@@ -29,6 +29,23 @@ expensive, and every indexing scheme is ultimately trying to convert random work
 | **Compaction** | The background process that merges LSM-tree files, discarding overwritten/deleted data and reducing the number of files a read must check. |
 
 ## Mechanism
+
+### Where a query goes
+
+```mermaid
+flowchart TB
+    Client["Client / Application"] -->|SQL query| Parser["Query Parser & Planner"]
+    Parser --> Executor["Query Executor"]
+    Executor --> Index["Index (B-tree / hash)"]
+    Executor --> Storage["Storage Engine"]
+    Storage --> Disk[("Disk / SSD")]
+    Executor --> Cache["Buffer Pool (in-memory page cache)"]
+    Cache --> Disk
+```
+
+Every query ultimately becomes disk I/O, so a database's storage engine is a specialized application
+of the same random-vs-sequential I/O trade-offs covered under
+[Storage](/knowledge-base/docs/computer-science/storage).
 
 ### Before/after an index
 
@@ -58,7 +75,7 @@ is what costs I/O.
 A B-tree stays **balanced** (every leaf is the same distance from the root) and **shallow** (each
 node holds many keys, so even billions of rows need only 3-4 levels of traversal). Two properties
 make it a good match for disk-oriented storage, discussed in
-[Storage: HDD, SSD & NVMe](../storage/intro.md):
+[Storage: HDD, SSD & NVMe](/knowledge-base/docs/computer-science/storage):
 
 - Each node is sized to match one disk page (commonly 4-16 KB), so one tree level costs roughly one
   I/O.
@@ -146,7 +163,7 @@ columns, left to right. An index on `(last_name, first_name)` cannot be used to 
 
 ## Related Pages
 
-- [Storage: HDD, SSD & NVMe](../storage/intro.md)
+- [Storage: HDD, SSD & NVMe](/knowledge-base/docs/computer-science/storage)
 - [Relational Model & SQL](./relational-model-and-sql.md)
 - [Transactions & ACID](./transactions-and-acid.md)
 - [Crash Consistency and Journaling](../storage/crash-consistency-and-journaling.md) — write-ahead logs and copy-on-write, from the filesystem side.

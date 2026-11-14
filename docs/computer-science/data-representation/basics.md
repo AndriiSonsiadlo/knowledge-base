@@ -110,7 +110,6 @@ Everything from "set this flag" to "count the 1 bits in this word" (see
 
 ## Related Pages
 
-- [Data Representation — Overview](./intro.md)
 - [Integers & Two's Complement](./integers-and-twos-complement.md)
 - [Bit Manipulation Techniques](./techniques.md)
 - C++ operator reference: [Bitwise Operators](../../programming/cpp/02-language-fundamentals/operators/bitwise.md)

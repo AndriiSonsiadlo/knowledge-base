@@ -1,12 +1,12 @@
 ---
-id: memory-hierarchy-overview
-title: Memory Hierarchy & RAM — Overview
-sidebar_label: Overview
+id: the-memory-hierarchy
+title: The Memory Hierarchy
+sidebar_label: The Memory Hierarchy
 sidebar_position: 1
 tags: [computer-science, memory, ram, cache, virtual-memory]
 ---
 
-# Memory Hierarchy & RAM — Overview
+# The Memory Hierarchy
 
 
 No single memory technology is simultaneously fast, large, and cheap. Computers instead use a
@@ -41,29 +41,17 @@ Each tier down is roughly 10-1000x larger and slower than the one above it — t
 an L1 cache hit and a disk access is comparable to the difference between one second and several
 weeks.
 
-## In This Section
-
-- **[RAM Fundamentals](./ram-fundamentals.md)** — SRAM vs. DRAM, why DRAM needs refresh, and DDR
-  generations and channel bandwidth.
-- **[CPU Caches](./cpu-caches.md)** — L1/L2/L3 organization, associativity, hit/miss handling, and
-  cache coherence (MESI).
-- **[Virtual Memory & Paging](./virtual-memory-and-paging.md)** — why virtual memory exists, page
-  tables, the MMU, the TLB, and page faults.
-
-See [Operating Systems](../operating-systems/intro.md) for how the OS manages memory at the process
-level (page replacement, swapping) on top of the hardware mechanisms covered here.
-
 ## Why It Matters
 
-- **[CPU & Processor Architecture](../cpu-architecture/intro.md)**: a pipeline stall waiting on a
+- **[CPU & Processor Architecture](/knowledge-base/docs/computer-science/cpu-architecture)**: a pipeline stall waiting on a
   cache miss is one of the most common real-world causes of "CPU-bound but slow" code.
 - **[Multicore & Parallelism](../cpu-architecture/multicore-and-parallelism.md)**: cache coherence and
   false sharing are memory-hierarchy problems that directly limit multicore scaling.
-- **[Storage](../storage/intro.md)**: understanding that RAM is volatile and orders of magnitude
+- **[Storage](/knowledge-base/docs/computer-science/storage)**: understanding that RAM is volatile and orders of magnitude
   faster than storage explains why databases and OSes cache aggressively.
 
 ## Related Pages
 
-- [CPU & Processor Architecture](../cpu-architecture/intro.md)
-- [Storage: HDD, SSD & NVMe](../storage/intro.md)
-- [Operating Systems](../operating-systems/intro.md)
+- [CPU & Processor Architecture](/knowledge-base/docs/computer-science/cpu-architecture)
+- [Storage: HDD, SSD & NVMe](/knowledge-base/docs/computer-science/storage)
+- [Operating Systems](/knowledge-base/docs/computer-science/operating-systems)

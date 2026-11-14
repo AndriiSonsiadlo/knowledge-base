@@ -86,7 +86,7 @@ and it enables cheap snapshots, since an old root pointer can be kept around to 
   filesystem on Linux; Btrfs/ZFS add snapshots, checksumming, and built-in RAID-like redundancy at the
   cost of more complexity and (for ZFS) higher memory usage.
 - Databases often bypass some filesystem overhead intentionally (raw block devices, `O_DIRECT`) when
-  they implement their own durability/caching logic — see [Databases](../databases/intro.md) — but
+  they implement their own durability/caching logic — see [Databases](/knowledge-base/docs/computer-science/databases) — but
   most applications rely entirely on the filesystem's own crash-consistency guarantees.
 - On flash storage, filesystem behavior interacts directly with the drive's FTL: filesystems that
   issue **TRIM**/`fstrim` and avoid unnecessary metadata rewrites reduce write amplification — see
@@ -134,8 +134,7 @@ repair it automatically.
 ## Related Pages
 
 - [SSDs & NAND Flash](./ssd-and-nand-flash.md)
-- [Storage: HDD, SSD & NVMe — Overview](./intro.md)
-- [Operating Systems](../operating-systems/intro.md)
-- [Databases](../databases/intro.md)
+- [Operating Systems](/knowledge-base/docs/computer-science/operating-systems)
+- [Databases](/knowledge-base/docs/computer-science/databases)
 - [Crash Consistency and Journaling](./crash-consistency-and-journaling.md) — the full design space behind the journaling section above.
 - [Why the VFS Exists](../../linux/11-vfs-and-filesystems/why-vfs-exists.md) — how Linux puts one interface over many filesystems.

@@ -214,5 +214,4 @@ Redundancy and backup solve different failure modes.
 
 - [Hard Disk Drives](./hard-disk-drives.md)
 - [Crash Consistency and Journaling](./crash-consistency-and-journaling.md)
-- [Storage: HDD, SSD & NVMe — Overview](./intro.md)
 - [Software RAID](../../linux/12-block-layer-and-storage/software-raid.md) — how Linux's md driver implements these levels.

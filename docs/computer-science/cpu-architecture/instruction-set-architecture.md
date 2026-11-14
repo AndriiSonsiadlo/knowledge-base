@@ -24,7 +24,13 @@ you'll encounter most often today.
 | **Addressing mode** | How an instruction specifies where an operand lives (register, immediate, memory, memory+offset...). |
 | **Register file** | The set of named, fixed-size storage slots the ISA exposes (e.g., x86-64 has 16 general-purpose 64-bit registers). |
 | **Machine code** | The raw binary encoding of instructions — what the CPU actually fetches and decodes. |
-| **Assembly language** | A human-readable, near 1:1 text representation of machine code (see [Assembly](../assembly/intro.md)). |
+| **Assembly language** | A human-readable, near 1:1 text representation of machine code (see [Assembly](/knowledge-base/docs/computer-science/assembly)). |
+
+:::info[ISA vs. microarchitecture]
+This distinction matters: the ISA is the stable interface (your compiled binary works on any x86-64
+chip); the microarchitecture is the implementation detail that changes every chip generation and is
+where most performance engineering happens.
+:::
 
 ## CISC vs. RISC
 
@@ -110,6 +116,5 @@ crash with an illegal-instruction fault on older/different hardware.
 
 ## Related Pages
 
-- [CPU & Processor Architecture — Overview](./intro.md)
 - [Fetch-Decode-Execute Cycle](./fetch-decode-execute-cycle.md)
-- [Assembly & Low-Level Programming](../assembly/intro.md)
+- [Assembly & Low-Level Programming](/knowledge-base/docs/computer-science/assembly)

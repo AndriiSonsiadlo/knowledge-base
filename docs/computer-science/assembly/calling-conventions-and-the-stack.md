@@ -220,4 +220,3 @@ cross-platform C libraries must be recompiled per-platform rather than shared as
 - [x86-64 Registers and Instructions](./registers-and-instructions.md)
 - [Reading Disassembly](./reading-disassembly.md)
 - [Application Binary Interface (C++)](../../programming/cpp/12-low-level-and-platform/01-abi.md)
-- [Assembly & Low-Level Programming — Overview](./intro.md)

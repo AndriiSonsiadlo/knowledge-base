@@ -15,7 +15,7 @@ memory**: each process's addresses are translated to physical addresses through 
 tables, enforced by the CPU's **MMU** and cached in the **TLB**. This page focuses on the OS-level
 policies built on top of that hardware mechanism — demand paging, page replacement, and swapping. The
 hardware translation mechanism itself (page tables, the MMU, the TLB) is covered in
-[Memory Hierarchy & RAM](../memory-hierarchy/intro.md), specifically the planned
+[Memory Hierarchy & RAM](../memory-hierarchy/the-memory-hierarchy.md), specifically the planned
 **Virtual Memory & Paging** deep-dive there — link to that page directly once it exists.
 
 ## Core Concepts
@@ -129,11 +129,11 @@ smaller working sets) rather than to tune the replacement algorithm further.
 
 ## Related Pages
 
-- [Memory Hierarchy & RAM](../memory-hierarchy/intro.md) — the hardware side: MMU, TLB, and page-table
+- [Memory Hierarchy & RAM](../memory-hierarchy/the-memory-hierarchy.md) — the hardware side: MMU, TLB, and page-table
   translation that this page's policies sit on top of (see the **Virtual Memory & Paging** deep-dive
   there once published).
 - [Processes & Threads](./processes-and-threads.md) — each process's private address space.
-- [Storage](../storage/intro.md) — where swapped-out pages ultimately live.
+- [Storage](/knowledge-base/docs/computer-science/storage) — where swapped-out pages ultimately live.
 - [`../../linux/08-memory-management/the-page-fault-handler.md`](../../linux/08-memory-management/the-page-fault-handler.md)
   and
   [`../../linux/08-memory-management/the-page-allocator.md`](../../linux/08-memory-management/the-page-allocator.md) —

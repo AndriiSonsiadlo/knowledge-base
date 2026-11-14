@@ -185,7 +185,6 @@ by default, but "passive" mixed content (images) may still load with only a warn
 
 ## Related Pages
 
-- [Application Protocols — Overview](./intro.md)
 - [HTTP & HTTPS](./http-and-https.md)
 - [Transport Layer: TCP & UDP](../transport-layer-tcp-udp.md)
 

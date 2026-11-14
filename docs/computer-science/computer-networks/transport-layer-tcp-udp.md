@@ -178,7 +178,6 @@ guarantees without TCP's specific head-of-line-blocking behavior.
 
 ## Related Pages
 
-- [Computer Networks — Overview](./intro.md)
 - [Network Layer & Routing](./network-layer-and-routing.md)
 - [OSI & TCP/IP Models](./osi-and-tcp-ip-models.md)
 - [HTTP & HTTPS](./application-protocols/http-and-https.md) — HTTP/1.1 and HTTP/2 run over TCP; HTTP/3 runs over UDP-based QUIC.

@@ -97,7 +97,7 @@ isolation is built and how packets cross from one namespace's stack into another
 ## What this folder does not cover
 
 What TCP, IP, and Ethernet headers actually mean, and the protocols' own state machines and wire
-formats, are owned by [`computer-science/computer-networks/`](../../computer-science/computer-networks/intro.md) —
+formats, are owned by [`computer-science/computer-networks/`](/knowledge-base/docs/computer-science/computer-networks) —
 this folder never re-teaches protocol semantics, only what the kernel's code does with them. NIC driver
 internals — how a specific device driver programs its hardware, descriptor rings, and interrupt
 moderation — belong to a later, not-yet-scaffolded folder in this section. XDP and BPF programs

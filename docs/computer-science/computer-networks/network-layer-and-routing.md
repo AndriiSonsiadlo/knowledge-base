@@ -172,7 +172,6 @@ a gateway they weren't expecting to need. Always double check host count math: a
 
 ## Related Pages
 
-- [Computer Networks — Overview](./intro.md)
 - [Data Link Layer](./data-link-layer.md)
 - [Transport Layer: TCP & UDP](./transport-layer-tcp-udp.md)
 - [DNS](./application-protocols/dns.md) — resolves names to the IP addresses this layer routes on.

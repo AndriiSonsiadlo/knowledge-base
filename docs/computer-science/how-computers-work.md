@@ -1,8 +1,8 @@
 ---
 id: how-computers-work
 title: How Computers Work — A Mental Model
-sidebar_label: Overview
-sidebar_position: 1
+sidebar_label: How Computers Work
+sidebar_position: 0
 tags: [computer-science, overview, von-neumann, abstraction]
 ---
 
@@ -16,9 +16,9 @@ between registers, caches, and buses. Understanding computer science at a "senio
 means being able to move up and down this stack on demand — to know which layer is responsible when
 something is slow, wrong, or insecure.
 
-This section is the map. Every later section is one layer of the stack, described bottom-up
-(closest to silicon first) because the physical constraints of hardware (speed of light, energy per
-bit, physical proximity) are what *cause* the software abstractions above them to exist.
+The stack is easiest to learn bottom-up, closest to silicon first, because the physical constraints
+of hardware (speed of light, energy per bit, physical proximity) are what *cause* the software
+abstractions above them to exist.
 
 ## Core Concepts
 
@@ -32,6 +32,19 @@ them by repeatedly fetching the next instruction, decoding what it means, and ex
 | Harvard architecture | Separate memory/buses for code and data (common inside CPU caches and microcontrollers) — avoids one bottleneck, at the cost of complexity. |
 | Abstraction layer | A boundary that hides implementation detail behind a stable interface (e.g., "write a byte to this address" hides DRAM refresh cycles). |
 | Instruction | A single operation a CPU can execute, encoded as bits (e.g., "add register 1 and register 2"). |
+
+### One memory for code and data
+
+<Figure src="/img/cs/cpu-architecture/von-neumann.png"
+        alt="Von Neumann architecture: a control unit and arithmetic logic unit inside the CPU, connected to a single memory unit and to input and output devices"
+        caption="The von Neumann model every mainstream CPU still follows: one memory holding both instructions and data, a control unit that sequences, and an ALU that computes."
+        source="Wikimedia Commons" href="https://commons.wikimedia.org/wiki/File:Von_Neumann_Architecture.svg"
+        license="CC BY-SA 3.0" />
+
+The single detail that matters most here is that **instructions and data share one memory**. That is
+what makes programs storable, compilers possible, and self-modifying code (and buffer-overflow
+exploits) conceivable — and it is also the origin of the *von Neumann bottleneck*, the single path
+to memory that the entire [memory hierarchy](./memory-hierarchy/the-memory-hierarchy.md) exists to widen.
 
 ## Mechanism: The Layer Stack
 
@@ -51,22 +64,6 @@ Each downward arrow is a translation: your Python/C++ code compiles to machine i
 which a specific chip design (microarchitecture) executes using logic gates, built out of physical
 transistors. Data doesn't just sit still — it constantly moves between the CPU, memory, storage, and
 network, which is why buses and I/O get their own section.
-
-## Reading Order
-
-This is deliberately **bottom-up on hardware, then up through the OS into networked systems**,
-because later sections assume you know what a register, a cache, and a page fault are.
-
-1. **[Data Representation](../data-representation/intro.md)** — how numbers, text, and bits encode information.
-2. **[CPU & Processor Architecture](../cpu-architecture/intro.md)** — how instructions actually execute.
-3. **[Memory Hierarchy & RAM](../memory-hierarchy/intro.md)** — where data lives while a program runs.
-4. **[Storage: HDD, SSD & NVMe](../storage/intro.md)** — where data lives when the power is off.
-5. **[Buses & I/O](../buses-and-io/intro.md)** — how components talk to each other.
-6. **[Operating Systems](../operating-systems/intro.md)** — how one machine multiplexes hardware across many programs.
-7. **[Assembly & Low-Level Programming](../assembly/intro.md)** — the language the ISA actually speaks.
-8. **[Computer Networks](../computer-networks/intro.md)** — how *multiple* machines talk to each other.
-9. **[Application Protocols](../computer-networks/application-protocols/intro.md)** — the rules built on top of networks (HTTP, DNS, TLS).
-10. **[Databases](../databases/intro.md)** — how data is organized, stored, and queried reliably at scale.
 
 ## Edge Cases & Pitfalls
 
@@ -101,6 +98,6 @@ Knowing the stack lets you jump to the right layer instead of guessing at the to
 
 ## Related Pages
 
-- [Data Representation](../data-representation/intro.md)
-- [CPU & Processor Architecture](../cpu-architecture/intro.md)
-- [Operating Systems](../operating-systems/intro.md)
+- [Data Representation](/knowledge-base/docs/computer-science/data-representation)
+- [CPU & Processor Architecture](/knowledge-base/docs/computer-science/cpu-architecture)
+- [Operating Systems](/knowledge-base/docs/computer-science/operating-systems)

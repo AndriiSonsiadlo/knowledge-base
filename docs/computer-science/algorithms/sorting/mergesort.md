@@ -131,7 +131,7 @@ Mergesort is the right choice when:
 - **Worst-case guarantees matter** — real-time or adversarial contexts where
   [quicksort's](./quicksort.md) $O(n^2)$ is unacceptable.
 - **The data does not fit in memory.** External mergesort reads sorted runs from disk and merges them
-  with sequential I/O, which is the one access pattern [storage](../../storage/intro.md) is good at.
+  with sequential I/O, which is the one access pattern [storage](/knowledge-base/docs/computer-science/storage) is good at.
   This is how databases sort tables larger than RAM.
 - **You are sorting a [linked list](../data-structures/linked-lists.md).** Merging lists needs only
   pointer rewiring — $O(1)$ extra space, no random access required. This is the one case where

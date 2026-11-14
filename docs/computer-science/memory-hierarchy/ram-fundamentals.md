@@ -160,6 +160,5 @@ very large, high-density server memory configurations.
 
 ## Related Pages
 
-- [Memory Hierarchy & RAM — Overview](./intro.md)
 - [CPU Caches](./cpu-caches.md)
-- [Storage: HDD, SSD & NVMe](../storage/intro.md)
+- [Storage: HDD, SSD & NVMe](/knowledge-base/docs/computer-science/storage)

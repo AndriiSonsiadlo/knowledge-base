@@ -27,6 +27,23 @@ any disassembly.
 | **Immediate** | A literal constant value encoded directly into the instruction, e.g. the `5` in `mov eax, 5`. |
 | **Mnemonic** | The human-readable instruction name (`mov`, `add`, `jmp`) that assembles to a specific opcode. |
 
+## From Source to Machine Code
+
+```mermaid
+flowchart LR
+    SRC["Source code (.c/.cpp)"] -->|compiler| ASM["Assembly (.s)"]
+    ASM -->|assembler| OBJ["Machine code / object file (.o)"]
+    OBJ -->|linker| BIN["Executable binary"]
+```
+
+```bash
+# See the assembly your compiler generates for a C function
+gcc -S -O2 -masm=intel example.c -o example.s
+
+# Disassemble an already-compiled binary
+objdump -d --no-show-raw-insn a.out
+```
+
 ## The General-Purpose Registers
 
 x86-64 has 16 general-purpose 64-bit registers: `rax`, `rbx`, `rcx`, `rdx`, `rsi`, `rdi`, `rbp`, `rsp`,
@@ -170,7 +187,6 @@ affects the other's bits.
 
 ## Related Pages
 
-- [Assembly & Low-Level Programming — Overview](./intro.md)
 - [Calling Conventions & the Stack](./calling-conventions-and-the-stack.md)
 - [Reading Disassembly](./reading-disassembly.md)
 - [Instruction Set Architecture](../cpu-architecture/instruction-set-architecture.md)

@@ -23,7 +23,7 @@ this workload can run in parallel?"*
 | **Core** | An independent processing unit within a CPU chip, with its own fetch/decode/execute pipeline. |
 | **SMP (Symmetric Multiprocessing)** | Multiple identical cores share the same memory, all running under one OS scheduler. |
 | **Hyper-Threading / SMT (Simultaneous Multithreading)** | One physical core presents itself as two (or more) logical cores by duplicating some hardware (registers) and sharing others (execution units) — increases utilization when one thread stalls (e.g., on a cache miss), but doesn't double real throughput. |
-| **Cache coherence** | The protocol (e.g., MESI) that keeps each core's view of shared memory consistent when multiple cores cache the same address — see [Memory Hierarchy & RAM](../memory-hierarchy/intro.md). |
+| **Cache coherence** | The protocol (e.g., MESI) that keeps each core's view of shared memory consistent when multiple cores cache the same address — see [Memory Hierarchy & RAM](../memory-hierarchy/the-memory-hierarchy.md). |
 | **Amdahl's Law** | A formula for the maximum speedup from parallelizing part of a program, given the fraction that must remain serial. |
 
 ## Mechanism
@@ -139,8 +139,8 @@ PaddedCounter a, b; // now on different cache lines, no false sharing
 ## Related Pages
 
 - [Superscalar & Out-of-Order Execution](./superscalar-and-out-of-order-execution.md)
-- [Memory Hierarchy & RAM](../memory-hierarchy/intro.md) — cache coherence protocols referenced above.
-- [Operating Systems](../operating-systems/intro.md) — how the OS scheduler assigns threads to cores.
+- [Memory Hierarchy & RAM](../memory-hierarchy/the-memory-hierarchy.md) — cache coherence protocols referenced above.
+- [Operating Systems](/knowledge-base/docs/computer-science/operating-systems) — how the OS scheduler assigns threads to cores.
 - [Memory Ordering and Consistency](./memory-ordering-and-consistency.md) and
   [Atomic Operations in Hardware](./atomic-operations-in-hardware.md) — what lets these cores share
   memory safely.

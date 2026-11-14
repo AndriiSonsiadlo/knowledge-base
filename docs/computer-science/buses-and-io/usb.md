@@ -167,7 +167,6 @@ error message, which can be confusing to debug.
 
 ## Related Pages
 
-- [Buses & I/O — Overview](./intro.md)
 - [System Interconnects](./system-interconnects.md)
 - [Serial Buses — I2C, SPI & UART](./serial-buses-i2c-spi-uart.md)
-- [Storage: HDD, SSD & NVMe](../storage/intro.md)
+- [Storage: HDD, SSD & NVMe](/knowledge-base/docs/computer-science/storage)

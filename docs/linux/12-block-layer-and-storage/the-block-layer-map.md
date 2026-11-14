@@ -83,7 +83,7 @@ necessarily the `bio` that reaches a device.
 Device physics — how a platter or a NAND cell actually stores and retrieves a bit, seek time,
 write amplification — the NVMe protocol's own command set and queueing model, and SSD internals
 (wear leveling, garbage collection, the FTL) are owned by
-[`computer-science/storage/`](../../computer-science/storage/intro.md), not here. This folder covers
+[`computer-science/storage/`](/knowledge-base/docs/computer-science/storage), not here. This folder covers
 what the *kernel* does to a request between `submit_bio()` and handing a command to a driver; it never
 re-teaches the hardware or protocol on the other side of that driver. Where this folder's pages need one
 of those topics, they link to it instead of re-explaining it.

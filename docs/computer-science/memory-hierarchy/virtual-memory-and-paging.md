@@ -126,7 +126,7 @@ TLB pressure even when the CPU cache hit rate looks fine.
   be read from disk/swap) is orders of magnitude slower.
 - Page-replacement policy — deciding *which* resident page to evict when physical memory is full — is
   an OS-level decision (e.g., approximations of LRU), not something the MMU/TLB decides; see
-  [Operating Systems](../operating-systems/intro.md) for how the OS manages memory at that level.
+  [Operating Systems](/knowledge-base/docs/computer-science/operating-systems) for how the OS manages memory at that level.
 - Larger page sizes ("huge pages") reduce the number of TLB entries needed to cover a given amount of
   memory, cutting TLB misses for large workloads — but waste memory when allocations are small and
   don't need a full huge page.
@@ -152,9 +152,8 @@ TLB pressure even when the CPU cache hit rate looks fine.
 
 ## Related Pages
 
-- [Memory Hierarchy & RAM — Overview](./intro.md)
 - [CPU Caches](./cpu-caches.md)
-- [Operating Systems](../operating-systems/intro.md)
+- [Operating Systems](/knowledge-base/docs/computer-science/operating-systems)
 - [The TLB and Address-Translation Hardware](./tlb-and-address-translation-hardware.md) — the cache
   that makes paying this walk's cost on every access unnecessary.
 - [`../../linux/08-memory-management/page-tables-and-the-walk.md`](../../linux/08-memory-management/page-tables-and-the-walk.md) —

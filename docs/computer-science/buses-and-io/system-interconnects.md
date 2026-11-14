@@ -10,7 +10,7 @@ tags: [computer-science, buses, pcie, interconnect, topology]
 
 
 Every wire diagram of a computer hides the same question: how do the CPU, RAM, and peripherals
-actually exchange bits? The [overview page](./intro.md) introduced the **bus** as a shared pathway
+actually exchange bits? A **bus** is a shared pathway
 with address, data, and control lines. This page goes deeper: how buses evolved from a single shared
 wire that every device fought over, to the point-to-point serial links (chiefly **PCIe**) that
 dominate modern systems, and how PCIe's lane-based topology lets bandwidth scale cleanly with the
@@ -171,9 +171,8 @@ allocation diagram before assuming every slot runs at its labeled maximum simult
 
 ## Related Pages
 
-- [Buses & I/O — Overview](./intro.md)
 - [I/O & Interrupts](./io-and-interrupts.md)
-- [Storage: HDD, SSD & NVMe](../storage/intro.md)
-- [Memory Hierarchy & RAM](../memory-hierarchy/intro.md)
+- [Storage: HDD, SSD & NVMe](/knowledge-base/docs/computer-science/storage)
+- [Memory Hierarchy & RAM](../memory-hierarchy/the-memory-hierarchy.md)
 - [PCIe in Depth](./pcie-in-depth.md) — the enumeration model behind the topology above:
   configuration space, BARs, and how software discovers the tree.

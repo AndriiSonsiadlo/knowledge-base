@@ -19,7 +19,7 @@ The first cut is the **profile**. Arm splits its 32-bit and 64-bit application p
 The M profile exists because the other two are the wrong shape for a microcontroller. A chip that has to respond to an edge in under a microsecond, boot in milliseconds, and cost a dollar cannot afford page tables, cannot afford a software interrupt dispatcher, and cannot afford the two instruction sets that Cortex-A carries. What Arm did instead was strip the model down to something you can hold in your head — and that stripping-down is the reason this whole folder is possible at all. On a Cortex-M you can genuinely know what the processor is doing.
 
 :::info[Prerequisites]
-[Microcontroller, Microprocessor, SoC](../00-overview/microcontroller-vs-microprocessor-vs-soc.md) draws the MCU/MPU line this page's A-versus-M split refines. The general theory of pipelines, instruction sets and the fetch-decode-execute cycle is owned by [CPU Architecture](../../computer-science/cpu-architecture/intro.md) — [Pipelining](../../computer-science/cpu-architecture/pipelining.md) in particular explains what "three-stage" in the table below actually buys.
+[Microcontroller, Microprocessor, SoC](../00-overview/microcontroller-vs-microprocessor-vs-soc.md) draws the MCU/MPU line this page's A-versus-M split refines. The general theory of pipelines, instruction sets and the fetch-decode-execute cycle is owned by [CPU Architecture](/knowledge-base/docs/computer-science/cpu-architecture) — [Pipelining](../../computer-science/cpu-architecture/pipelining.md) in particular explains what "three-stage" in the table below actually buys.
 :::
 
 ## What the M profile fixes, and what it leaves to the vendor

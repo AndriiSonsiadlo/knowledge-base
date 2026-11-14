@@ -98,7 +98,7 @@ Unix domain sockets (`AF_UNIX`) provide socket semantics for same-machine IPC wi
 a full network stack; the identical `socket()`/`bind()`/`connect()`/`send()`/`recv()` API also works
 across machines with `AF_INET`/`AF_INET6`, which is why sockets are the one IPC mechanism that
 transparently scales from "two processes on one box" to "client and server on different continents" —
-see [Computer Networks](../computer-networks/intro.md) for the network side of that same API.
+see [Computer Networks](/knowledge-base/docs/computer-science/computer-networks) for the network side of that same API.
 
 ## Edge Cases & Pitfalls
 
@@ -154,7 +154,7 @@ somehow, this is a real, practical source of deadlock, not just an efficiency pr
 - [Processes & Threads](./processes-and-threads.md) — why processes are isolated in the first place.
 - [Concurrency & Synchronization](./concurrency-and-synchronization.md) — synchronizing access to
   shared memory once it's mapped.
-- [Computer Networks](../computer-networks/intro.md) — sockets as network-transparent IPC.
+- [Computer Networks](/knowledge-base/docs/computer-science/computer-networks) — sockets as network-transparent IPC.
 - [`../../linux/06-processes-and-threads/pipes-fifos-and-unix-sockets.md`](../../linux/06-processes-and-threads/pipes-fifos-and-unix-sockets.md) —
   the kernel-side implementation of pipes, FIFOs, and Unix sockets.
 - [Sockets and the Application Boundary](../computer-networks/sockets-and-the-application-boundary.md) —

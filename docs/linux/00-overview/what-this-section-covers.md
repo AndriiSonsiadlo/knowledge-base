@@ -51,7 +51,7 @@ behave the way they do. No prior kernel experience is assumed; comfort with C an
 
 This section does not re-teach computer architecture or general operating-system theory — CPU
 privilege levels, virtual memory, scheduling theory, and the rest already have a home in
-[`computer-science/`](../../computer-science/intro.md), and pages here link to that material and go
+[`computer-science/`](../../computer-science/how-computers-work.md), and pages here link to that material and go
 deeper rather than repeating it. Where Linux specifically depends on hardware behaviour — what a
 kernel can assume the CPU, the MMU, and the interrupt controller will do for it — that assumption is
 collected in one place: [The Hardware the Kernel Assumes](./hardware-the-kernel-assumes.md).

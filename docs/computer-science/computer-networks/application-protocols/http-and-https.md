@@ -39,6 +39,26 @@ core request/response *semantics*.
 
 ## Mechanism
 
+### Before the first request byte
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant DNS as DNS Resolver
+    participant Server
+
+    Client->>DNS: Resolve example.com
+    DNS-->>Client: 93.184.216.34
+    Client->>Server: TCP handshake (SYN/SYN-ACK/ACK)
+    Client->>Server: TLS handshake (negotiate encryption)
+    Client->>Server: HTTP GET /
+    Server-->>Client: HTTP 200 OK + response body
+```
+
+This is what happens, layer by layer, before a browser renders a single byte of a web page — a name
+lookup, a transport connection, a security handshake, and only then the actual application-level
+request.
+
 ### Statelessness and Cookies
 
 ```mermaid
@@ -189,7 +209,6 @@ theoretical risk. See [TLS & Encryption Basics](./tls-and-encryption-basics.md).
 
 ## Related Pages
 
-- [Application Protocols — Overview](./intro.md)
 - [TLS & Encryption Basics](./tls-and-encryption-basics.md)
 - [DNS](./dns.md)
 - [Transport Layer: TCP & UDP](../transport-layer-tcp-udp.md)

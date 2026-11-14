@@ -157,7 +157,6 @@ Inspection** exist on managed switches.
 
 ## Related Pages
 
-- [Computer Networks — Overview](./intro.md)
 - [OSI & TCP/IP Models](./osi-and-tcp-ip-models.md)
 - [Network Layer & Routing](./network-layer-and-routing.md)
 - [ARP, ICMP, and Neighbour Discovery](./arp-icmp-and-neighbour-discovery.md) — ARP's lifecycle and

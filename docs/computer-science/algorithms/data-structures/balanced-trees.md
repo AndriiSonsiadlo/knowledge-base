@@ -235,7 +235,7 @@ case, and a small constant worst-case deletion cost beats a shorter tree that co
 ### B-trees: sized for disk, and the fanout arithmetic that makes it work
 
 A binary tree node holds one key and decides one of two directions. When a node lives on
-[storage](../../storage/intro.md) and reading it costs an entire page, deciding one bit per page fetched
+[storage](/knowledge-base/docs/computer-science/storage) and reading it costs an entire page, deciding one bit per page fetched
 is a catastrophic ratio. A **B-tree** sizes each node to exactly one page and packs it with as many keys
 as fit, so a single I/O narrows the search hundreds of ways instead of two.
 

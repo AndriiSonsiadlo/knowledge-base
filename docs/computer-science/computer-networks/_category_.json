@@ -2,6 +2,8 @@
   "label": "Computer Networks",
   "position": 9,
   "link": {
-    "type": "generated-index"
+    "type": "generated-index",
+    "slug": "/computer-science/computer-networks",
+    "description": "How machines exchange data: the layer models, link, network and transport layers, sockets, NAT and application protocols."
   }
 }

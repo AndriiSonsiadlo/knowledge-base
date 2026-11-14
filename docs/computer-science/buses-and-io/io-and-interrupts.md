@@ -10,7 +10,7 @@ tags: [computer-science, io, interrupts, dma, polling]
 
 
 Peripherals are slow compared to a CPU: a disk read can take milliseconds, which is millions of CPU
-cycles. The [overview page](./intro.md) briefly contrasted polling and interrupts; this page works
+cycles. This page works
 through both mechanisms in detail, how the interrupt controller routes device signals to the CPU, and
 how **DMA** lets a device move data in and out of RAM without the CPU copying every byte by hand.
 
@@ -164,10 +164,9 @@ or by switching to polling under heavy load (e.g., Linux's NAPI).
 
 ## Related Pages
 
-- [Buses & I/O — Overview](./intro.md)
 - [System Interconnects](./system-interconnects.md)
-- [Operating Systems](../operating-systems/intro.md)
-- [Storage: HDD, SSD & NVMe](../storage/intro.md)
+- [Operating Systems](/knowledge-base/docs/computer-science/operating-systems)
+- [Storage: HDD, SSD & NVMe](/knowledge-base/docs/computer-science/storage)
 - [Interrupt Controllers](./interrupt-controllers.md) — the routing hardware between a device
   asserting a line and a CPU taking the interrupt.
 - [`../../linux/10-interrupts-time-and-deferred-work/how-an-interrupt-reaches-the-kernel.md`](../../linux/10-interrupts-time-and-deferred-work/how-an-interrupt-reaches-the-kernel.md) —

@@ -190,7 +190,6 @@ input tolerance of the 3.3V part — use a level shifter, don't assume compatibi
 
 ## Related Pages
 
-- [Buses & I/O — Overview](./intro.md)
 - [System Interconnects](./system-interconnects.md)
 - [USB](./usb.md)
-- [Assembly & Low-Level Programming](../assembly/intro.md)
+- [Assembly & Low-Level Programming](/knowledge-base/docs/computer-science/assembly)

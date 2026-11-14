@@ -185,7 +185,6 @@ example and fix.
 
 ## Related Pages
 
-- [Memory Hierarchy & RAM — Overview](./intro.md)
 - [RAM Fundamentals](./ram-fundamentals.md)
 - [Virtual Memory & Paging](./virtual-memory-and-paging.md)
 - [Multicore & Parallelism](../cpu-architecture/multicore-and-parallelism.md)

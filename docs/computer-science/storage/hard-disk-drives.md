@@ -83,7 +83,7 @@ workloads like OLTP database indexes or swap files.
 - Storage engines that expect to run on HDDs are designed around this constraint: **log-structured
   merge (LSM) trees** batch random writes into large sequential ones, and traditional **B-trees**
   try to keep related pages physically close together to minimize seeks — see
-  [Databases](../databases/intro.md).
+  [Databases](/knowledge-base/docs/computer-science/databases).
 - Enterprise/server drives (10,000-15,000 RPM, often SAS) trade capacity and cost for lower latency;
   desktop and archival drives (5,400-7,200 RPM, SATA) trade latency for capacity and cost per GB.
 
@@ -126,9 +126,8 @@ used" drives.
 
 ## Related Pages
 
-- [Storage: HDD, SSD & NVMe — Overview](./intro.md)
 - [SSDs & NAND Flash](./ssd-and-nand-flash.md)
-- [Memory Hierarchy & RAM](../memory-hierarchy/intro.md)
-- [Databases](../databases/intro.md)
+- [Memory Hierarchy & RAM](../memory-hierarchy/the-memory-hierarchy.md)
+- [Databases](/knowledge-base/docs/computer-science/databases)
 - [RAID and Redundancy](./raid-and-redundancy.md) — why growing drive capacity makes rebuilds the risky part.
 

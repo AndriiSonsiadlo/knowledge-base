@@ -149,5 +149,4 @@ this staleness.
 
 - [Transactions & ACID](./transactions-and-acid.md)
 - [Relational Model & SQL](./relational-model-and-sql.md)
-- [Databases — Overview](./intro.md)
 

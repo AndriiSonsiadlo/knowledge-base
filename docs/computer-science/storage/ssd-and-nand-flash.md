@@ -144,6 +144,5 @@ guarantee it, which matters for databases relying on `fsync` durability guarante
 
 - [Hard Disk Drives](./hard-disk-drives.md)
 - [NVMe & Storage Interfaces](./nvme-and-storage-interfaces.md)
-- [Storage: HDD, SSD & NVMe — Overview](./intro.md)
-- [Memory Hierarchy & RAM](../memory-hierarchy/intro.md)
+- [Memory Hierarchy & RAM](../memory-hierarchy/the-memory-hierarchy.md)
 

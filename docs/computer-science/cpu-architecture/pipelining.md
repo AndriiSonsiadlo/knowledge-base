@@ -108,4 +108,4 @@ hidden performance costs in hot loops.
 
 - [Fetch-Decode-Execute Cycle](./fetch-decode-execute-cycle.md)
 - [Superscalar & Out-of-Order Execution](./superscalar-and-out-of-order-execution.md)
-- [Memory Hierarchy & RAM](../memory-hierarchy/intro.md) — cache misses stall the pipeline in a similar way.
+- [Memory Hierarchy & RAM](../memory-hierarchy/the-memory-hierarchy.md) — cache misses stall the pipeline in a similar way.

@@ -166,7 +166,6 @@ raising it back afterward) is a common technique to make cutovers faster.
 
 ## Related Pages
 
-- [Application Protocols — Overview](./intro.md)
 - [Network Layer & Routing](../network-layer-and-routing.md)
 - [Transport Layer: TCP & UDP](../transport-layer-tcp-udp.md)
 - [HTTP & HTTPS](./http-and-https.md)

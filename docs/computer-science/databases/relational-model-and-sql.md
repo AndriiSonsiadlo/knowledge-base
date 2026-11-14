@@ -167,4 +167,3 @@ to avoid joins — the opposite trade-off, made intentionally rather than by acc
 
 - [Indexing & Storage Engines](./indexing-and-storage-engines.md)
 - [Transactions & ACID](./transactions-and-acid.md)
-- [Databases — Overview](./intro.md)

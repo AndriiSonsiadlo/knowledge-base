@@ -122,7 +122,7 @@ Complexity analysis deliberately ignores the machine. That is its strength and i
 - **Hash tables are $O(1)$ on paper** and can still be slow, for the same reason — see the load-factor
   curves on the [hash tables](../data-structures/hash-tables.md) page.
 - **B-trees exist instead of binary trees** in databases purely because of
-  [storage](../../storage/intro.md) access granularity, not because of anything algorithmic.
+  [storage](/knowledge-base/docs/computer-science/storage) access granularity, not because of anything algorithmic.
 - **Quicksort usually beats mergesort** despite identical average complexity, largely because it
   sorts in place and touches memory sequentially.
 

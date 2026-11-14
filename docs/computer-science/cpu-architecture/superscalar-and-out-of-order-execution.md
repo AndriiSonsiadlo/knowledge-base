@@ -101,6 +101,12 @@ can use cache-timing side channels to infer secret data that was only *speculati
 - Not all workloads benefit equally — code with long, serial dependency chains (see the pipelining
   page's `sum +=` example) limits how much OoO execution can help regardless of how wide the CPU is.
 
+- **Clock speed is not performance.** Instructions-per-cycle (IPC) and the number of cores matter as
+  much as clock frequency; a 3 GHz chip can easily outperform a 4 GHz chip with a shallower pipeline
+  or weaker branch predictor.
+- **"CPU-bound" is a category, not a diagnosis.** A CPU-bound program might be bound by ALU
+  throughput, by branch mispredictions, or by waiting on cache/memory — each has a different fix.
+
 ## Comparisons
 
 | Design | Instructions issued/cycle | Complexity/power cost | Where used |
@@ -127,4 +133,4 @@ can use cache-timing side channels to infer secret data that was only *speculati
 
 - [Pipelining](./pipelining.md)
 - [Multicore & Parallelism](./multicore-and-parallelism.md)
-- [Memory Hierarchy & RAM](../memory-hierarchy/intro.md) — cache-timing side channels rely on cache behavior described here.
+- [Memory Hierarchy & RAM](../memory-hierarchy/the-memory-hierarchy.md) — cache-timing side channels rely on cache behavior described here.

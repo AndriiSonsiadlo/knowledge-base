@@ -129,4 +129,4 @@ gives up.
 ## Related Pages
 
 - [Complexity & Analysis](../complexity/measuring-algorithm-cost.md) — the vocabulary the tables above are written in.
-- [Memory Hierarchy & RAM](../../memory-hierarchy/intro.md) — why the constant factors diverge so sharply from the operation counts.
+- [Memory Hierarchy & RAM](../../memory-hierarchy/the-memory-hierarchy.md) — why the constant factors diverge so sharply from the operation counts.

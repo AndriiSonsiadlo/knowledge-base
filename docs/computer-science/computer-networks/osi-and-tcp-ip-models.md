@@ -179,7 +179,6 @@ Treat the model as a mental map, not a strict specification every protocol obeys
 
 ## Related Pages
 
-- [Computer Networks — Overview](./intro.md)
 - [Data Link Layer](./data-link-layer.md)
 - [Network Layer & Routing](./network-layer-and-routing.md)
 - [Transport Layer: TCP & UDP](./transport-layer-tcp-udp.md)

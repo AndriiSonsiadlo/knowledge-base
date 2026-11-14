@@ -229,5 +229,4 @@ a listing matches the order of statements in the original source.
 
 - [x86-64 Registers and Instructions](./registers-and-instructions.md)
 - [Calling Conventions & the Stack](./calling-conventions-and-the-stack.md)
-- [Assembly & Low-Level Programming — Overview](./intro.md)
 - [Instruction Set Architecture](../cpu-architecture/instruction-set-architecture.md)

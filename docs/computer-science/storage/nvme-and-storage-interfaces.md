@@ -81,8 +81,8 @@ uses the SATA/AHCI protocol and the other uses NVMe over PCIe. Always check the 
   add-in PCIe card) and the **protocol** (SATA/AHCI vs. NVMe) — they're independent axes.
 - Server/enterprise systems increasingly expose NVMe over network fabrics too (NVMe-oF, e.g. over
   RDMA or TCP), extending NVMe's low-overhead, many-queue model beyond a single machine — relevant
-  when designing storage for distributed databases; see [Databases](../databases/intro.md) and
-  [Computer Networks](../computer-networks/intro.md).
+  when designing storage for distributed databases; see [Databases](/knowledge-base/docs/computer-science/databases) and
+  [Computer Networks](/knowledge-base/docs/computer-science/computer-networks).
 - OS-level: modern Linux/Windows storage stacks include NVMe-aware I/O paths (e.g., multiqueue block
   layer) specifically to take advantage of NVMe's per-core queues instead of funneling everything
   through one queue as legacy AHCI drivers did.
@@ -113,6 +113,17 @@ bandwidth-limited well below what a newer-generation NVMe drive achieves, even t
 | SATA + AHCI | Serial (SATA) | 1 (32 commands) | HDDs, budget SATA SSDs |
 | NVMe over PCIe | PCIe lanes | Up to 65,535 | Flash/NVM at any performance tier |
 
+### HDD vs. SATA SSD vs. NVMe SSD
+
+| Aspect | HDD | SATA SSD | NVMe SSD |
+|---|---|---|---|
+| Mechanism | Spinning platters, moving head | NAND flash | NAND flash |
+| Random read latency | ~5-10 ms | ~50-100 µs | ~10-50 µs |
+| Interface | SATA/SAS | SATA (AHCI) | PCIe (NVMe protocol) |
+| Typical IOPS | ~100-200 | ~90,000 | ~500,000+ |
+| Failure mode | Mechanical wear | Flash cell wear (limited write cycles) | Flash cell wear |
+| Cost per GB | Lowest | Medium | Highest |
+
 ## References
 
 - NVM Express, Inc., [NVM Express Base Specification](https://nvmexpress.org/specifications/) — the official NVMe protocol specification.
@@ -127,6 +138,5 @@ bandwidth-limited well below what a newer-generation NVMe drive achieves, even t
 
 - [SSDs & NAND Flash](./ssd-and-nand-flash.md)
 - [Hard Disk Drives](./hard-disk-drives.md)
-- [Buses & I/O](../buses-and-io/intro.md)
-- [Storage: HDD, SSD & NVMe — Overview](./intro.md)
+- [Buses & I/O](/knowledge-base/docs/computer-science/buses-and-io)
 - [NVMe in the Kernel](../../linux/12-block-layer-and-storage/nvme-in-the-kernel.md) — how Linux maps NVMe queues onto its block layer.

@@ -66,7 +66,7 @@ the root cause of most of the complexity in [pipelining](./pipelining.md) and
 
 - **Interrupts and exceptions** insert themselves between cycles: after completing an instruction,
   the CPU checks for pending interrupts (timer, I/O device, page fault) and may jump to an interrupt
-  handler instead of continuing the current program — this is how an [operating system](../operating-systems/intro.md)
+  handler instead of continuing the current program — this is how an [operating system](/knowledge-base/docs/computer-science/operating-systems)
   regains control of the CPU.
 - A naive one-instruction-at-a-time cycle is easy to reason about but leaves most of the CPU idle at
   any instant — real chips overlap stages of consecutive instructions (see [Pipelining](./pipelining.md)).
@@ -84,6 +84,5 @@ the root cause of most of the complexity in [pipelining](./pipelining.md) and
 
 ## Related Pages
 
-- [CPU & Processor Architecture — Overview](./intro.md)
 - [Instruction Set Architecture](./instruction-set-architecture.md)
 - [Pipelining](./pipelining.md)

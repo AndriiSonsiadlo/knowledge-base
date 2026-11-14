@@ -2,6 +2,8 @@
   "label": "Memory Hierarchy & RAM",
   "position": 4,
   "link": {
-    "type": "generated-index"
+    "type": "generated-index",
+    "slug": "/computer-science/memory-hierarchy",
+    "description": "Registers, caches, DRAM and virtual memory: where data lives while a program runs and what each tier costs."
   }
 }

@@ -80,7 +80,7 @@ from B's PCB) at least:
 - **Memory-management state** — if switching between *processes* (not threads of the same process),
   the page-table base register (e.g., `CR3` on x86-64) must also change, which invalidates
   address-translation caching in the **TLB** (see
-  [Memory Hierarchy & RAM](../memory-hierarchy/intro.md)) and causes a burst of expensive TLB misses
+  [Memory Hierarchy & RAM](../memory-hierarchy/the-memory-hierarchy.md)) and causes a burst of expensive TLB misses
   right after the switch.
 - **Kernel bookkeeping** — scheduling info, signal masks, and enough state to resume the syscall the
   thread was in, if any.
@@ -211,7 +211,7 @@ silently corrupt another thread's data with no kernel protection between them �
 - [Concurrency & Synchronization](./concurrency-and-synchronization.md) — the price paid for sharing
   memory between threads.
 - [Inter-Process Communication](./interprocess-communication.md) — how isolated processes talk anyway.
-- [Memory Hierarchy & RAM](../memory-hierarchy/intro.md) — the TLB effects of a process context switch.
+- [Memory Hierarchy & RAM](../memory-hierarchy/the-memory-hierarchy.md) — the TLB effects of a process context switch.
 - [`../../linux/06-processes-and-threads/threads-are-tasks.md`](../../linux/06-processes-and-threads/threads-are-tasks.md) —
   the Linux answer, where the process/thread distinction largely dissolves.
 - [`../../linux/15-containers-and-virtualization/what-a-container-actually-is.md`](../../linux/15-containers-and-virtualization/what-a-container-actually-is.md) —
