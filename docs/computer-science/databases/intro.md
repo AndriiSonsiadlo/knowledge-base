@@ -57,7 +57,7 @@ application of the same random-vs-sequential I/O tradeoffs.
 - **[Storage: HDD, SSD & NVMe](../storage/intro.md)**: index and storage-engine design decisions
   (B-tree vs. LSM-tree) are direct consequences of the physical read/write characteristics covered
   there.
-- **[Application Protocols](../protocols/intro.md)**: database clients communicate over a wire
+- **[Application Protocols](../computer-networks/application-protocols/intro.md)**: database clients communicate over a wire
   protocol with the same request/response and connection-security shape as HTTP/TLS.
 
 ## Related Pages
@@ -67,4 +67,4 @@ application of the same random-vs-sequential I/O tradeoffs.
 - [Transactions & ACID](./transactions-and-acid.md)
 - [NoSQL & the CAP Theorem](./nosql-and-cap-theorem.md)
 - [Storage: HDD, SSD & NVMe](../storage/intro.md)
-- [Application Protocols](../protocols/intro.md)
+- [Application Protocols](../computer-networks/application-protocols/intro.md)

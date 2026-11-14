@@ -83,7 +83,7 @@ down after every response:
         source="Wikimedia Commons" href="https://commons.wikimedia.org/wiki/File:HTTP_persistent_connection.svg"
         license="Public domain" />
 
-Each `open` on the left is the full [TCP handshake](../computer-networks/transport-layer-tcp-udp.md)
+Each `open` on the left is the full [TCP handshake](../transport-layer-tcp-udp.md)
 — and over HTTPS, a TLS handshake on top of it. Persistent connections (`Connection: keep-alive`,
 the default since HTTP/1.1) are why that cost is paid once per page rather than once per image.
 
@@ -192,5 +192,5 @@ theoretical risk. See [TLS & Encryption Basics](./tls-and-encryption-basics.md).
 - [Application Protocols — Overview](./intro.md)
 - [TLS & Encryption Basics](./tls-and-encryption-basics.md)
 - [DNS](./dns.md)
-- [Transport Layer: TCP & UDP](../computer-networks/transport-layer-tcp-udp.md)
+- [Transport Layer: TCP & UDP](../transport-layer-tcp-udp.md)
 

@@ -61,7 +61,7 @@ frame, before it ever becomes electrical signals on a wire.
 
 ## Why It Matters
 
-- **[Application Protocols](../protocols/intro.md)** (HTTP, DNS, TLS) are all built *on top of* the
+- **[Application Protocols](./application-protocols/intro.md)** (HTTP, DNS, TLS) are all built *on top of* the
   transport/network layers described here — you can't reason about "why is this API slow" without
   the layer underneath it.
 - **[Operating Systems](../operating-systems/intro.md)**: sockets are the OS abstraction that exposes
@@ -69,5 +69,5 @@ frame, before it ever becomes electrical signals on a wire.
 
 ## Related Pages
 
-- [Application Protocols](../protocols/intro.md)
+- [Application Protocols](./application-protocols/intro.md)
 - [Operating Systems](../operating-systems/intro.md)

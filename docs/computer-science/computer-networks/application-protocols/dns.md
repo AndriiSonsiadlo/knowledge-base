@@ -11,7 +11,7 @@ tags: [computer-science, protocols, dns, networking]
 
 DNS is the Internet's naming system — it translates human-readable names like `example.com` into the
 IP addresses machines actually need to route traffic (see
-[Network Layer & Routing](../computer-networks/network-layer-and-routing.md)). It's a globally
+[Network Layer & Routing](../network-layer-and-routing.md)). It's a globally
 distributed, hierarchical, heavily-cached database, and it's on the critical path of essentially
 every Internet request: no DNS resolution, no connection.
 
@@ -136,7 +136,7 @@ raising it back afterward) is a common technique to make cutovers faster.
   source of "why won't this record save" confusion.
 - DNS mostly runs over UDP for speed (single round trip, no handshake), but falls back to TCP for
   responses too large for a single UDP datagram (e.g., DNSSEC-signed responses, or many records) —
-  see [Transport Layer: TCP & UDP](../computer-networks/transport-layer-tcp-udp.md).
+  see [Transport Layer: TCP & UDP](../transport-layer-tcp-udp.md).
 - Plain DNS queries are unencrypted and can be observed or tampered with in transit; DNS-over-HTTPS
   (DoH) and DNS-over-TLS (DoT) exist specifically to close that gap.
 
@@ -167,6 +167,6 @@ raising it back afterward) is a common technique to make cutovers faster.
 ## Related Pages
 
 - [Application Protocols — Overview](./intro.md)
-- [Network Layer & Routing](../computer-networks/network-layer-and-routing.md)
-- [Transport Layer: TCP & UDP](../computer-networks/transport-layer-tcp-udp.md)
+- [Network Layer & Routing](../network-layer-and-routing.md)
+- [Transport Layer: TCP & UDP](../transport-layer-tcp-udp.md)
 - [HTTP & HTTPS](./http-and-https.md)

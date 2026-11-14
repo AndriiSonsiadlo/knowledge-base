@@ -10,7 +10,7 @@ tags: [computer-science, protocols, http, dns, tls]
 
 
 Application protocols define the actual *content and semantics* of messages exchanged over a network
-connection — as opposed to the [transport/network layers](../computer-networks/intro.md), which only
+connection — as opposed to the [transport/network layers](../intro.md), which only
 guarantee that bytes arrive (or don't). This section covers the protocols that make up most of what
 "the Internet" means in practice: naming machines (DNS), requesting resources (HTTP/HTTPS), and
 securing that traffic (TLS).
@@ -54,15 +54,15 @@ request.
 
 ## Why It Matters
 
-- **[Computer Networks](../computer-networks/intro.md)**, and specifically
-  **[Transport Layer: TCP & UDP](../computer-networks/transport-layer-tcp-udp.md)**, provide the
+- **[Computer Networks](../intro.md)**, and specifically
+  **[Transport Layer: TCP & UDP](../transport-layer-tcp-udp.md)**, provide the
   transport these protocols run over — a "slow API" might be a DNS, TCP, or TLS problem before it's
   an application problem at all.
-- **[Databases](../databases/intro.md)**: most databases expose their own wire protocols, built using
+- **[Databases](../../databases/intro.md)**: most databases expose their own wire protocols, built using
   the same request/response and connection-security principles as HTTP/TLS.
 
 ## Related Pages
 
-- [Computer Networks](../computer-networks/intro.md)
-- [Transport Layer: TCP & UDP](../computer-networks/transport-layer-tcp-udp.md)
-- [Databases](../databases/intro.md)
+- [Computer Networks](../intro.md)
+- [Transport Layer: TCP & UDP](../transport-layer-tcp-udp.md)
+- [Databases](../../databases/intro.md)

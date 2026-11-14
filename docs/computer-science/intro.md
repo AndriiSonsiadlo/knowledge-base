@@ -33,7 +33,7 @@ reasoning.
 | <Icon icon="lucide:layers" inline /> | [Operating Systems](./operating-systems/intro.md) | Processes/threads, scheduling, memory management, sync |
 | <Icon icon="lucide:terminal" inline /> | [Assembly & Low-Level Programming](./assembly/intro.md) | Registers, instructions, calling conventions, disassembly |
 | <Icon icon="lucide:network" inline /> | [Computer Networks](./computer-networks/intro.md) | OSI/TCP-IP models, data link, IP, TCP/UDP |
-| <Icon icon="lucide:lock" inline /> | [Application Protocols](./protocols/intro.md) | DNS, HTTP/HTTPS, TLS |
+| <Icon icon="lucide:lock" inline /> | [Application Protocols](./computer-networks/application-protocols/intro.md) | DNS, HTTP/HTTPS, TLS |
 | <Icon icon="lucide:database" inline /> | [Databases](./databases/intro.md) | Relational model, indexing, ACID, NoSQL/CAP |
 | <Icon icon="lucide:waypoints" inline /> | [Algorithms & Data Structures](./algorithms/intro.md) | Complexity analysis, core data structures, sorting, searching, graph algorithms, problem-solving patterns |
 
@@ -54,7 +54,7 @@ flowchart LR
 ```
 
 - <Icon icon="lucide:rocket" inline /> **New to systems programming:** [Overview](./overview/intro.md) → [CPU & Processor Architecture](./cpu-architecture/intro.md) → [Memory Hierarchy & RAM](./memory-hierarchy/intro.md) → [Operating Systems](./operating-systems/intro.md).
-- <Icon icon="lucide:database" inline /> **Backend / infrastructure focus:** [Operating Systems](./operating-systems/intro.md) → [Computer Networks](./computer-networks/intro.md) → [Application Protocols](./protocols/intro.md) → [Databases](./databases/intro.md).
+- <Icon icon="lucide:database" inline /> **Backend / infrastructure focus:** [Operating Systems](./operating-systems/intro.md) → [Computer Networks](./computer-networks/intro.md) → [Application Protocols](./computer-networks/application-protocols/intro.md) → [Databases](./databases/intro.md).
 - <Icon icon="lucide:cpu" inline /> **Performance engineering:** [CPU & Processor Architecture](./cpu-architecture/intro.md) (all pages) → [Memory Hierarchy & RAM](./memory-hierarchy/intro.md) → [Assembly & Low-Level Programming](./assembly/intro.md).
 
 :::tip[Conventions used across these docs]

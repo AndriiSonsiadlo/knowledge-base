@@ -57,7 +57,7 @@ That correctness has a price, and the price is measured in round trips:
 
 This is the single most important number in web performance work. A fresh HTTPS connection costs
 that round trip *plus* the TLS handshake's own, which is why connection reuse
-([keep-alive](../protocols/http-and-https.md)), TLS session resumption, and QUIC's 0-RTT and
+([keep-alive](./application-protocols/http-and-https.md)), TLS session resumption, and QUIC's 0-RTT and
 1-RTT handshakes all exist — every one of them is an attempt to delete round trips from this picture.
 
 ### Reliability Mechanisms
@@ -181,8 +181,8 @@ guarantees without TCP's specific head-of-line-blocking behavior.
 - [Computer Networks — Overview](./intro.md)
 - [Network Layer & Routing](./network-layer-and-routing.md)
 - [OSI & TCP/IP Models](./osi-and-tcp-ip-models.md)
-- [HTTP & HTTPS](../protocols/http-and-https.md) — HTTP/1.1 and HTTP/2 run over TCP; HTTP/3 runs over UDP-based QUIC.
-- [DNS](../protocols/dns.md) — primarily UDP-based.
+- [HTTP & HTTPS](./application-protocols/http-and-https.md) — HTTP/1.1 and HTTP/2 run over TCP; HTTP/3 runs over UDP-based QUIC.
+- [DNS](./application-protocols/dns.md) — primarily UDP-based.
 - [Sockets and the Application Boundary](./sockets-and-the-application-boundary.md) — the API that
   applications use to reach TCP and UDP.
 - [TCP in the Kernel](../../linux/13-networking-stack/tcp-in-the-kernel.md) — how Linux implements

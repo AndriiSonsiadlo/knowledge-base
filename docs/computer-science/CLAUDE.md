@@ -2,7 +2,7 @@
 
 Section-local notes, loaded only when working here. Site-wide rules (commits, rtk, frontmatter, figures, `npm run build` gate) are in the root `CLAUDE.md`. **Stay inside this section** — don't list or read other `docs/` folders unless the task links to them.
 
-- Topic folders: `algorithms/`, `assembly/`, `data-representation/`, `buses-and-io/`, `computer-networks/`, `cpu-architecture/`, `databases/`, `memory-hierarchy/`, `operating-systems/`, `overview/`, `protocols/`, `storage/`. Images: `static/img/cs/`.
+- Topic folders: `algorithms/`, `assembly/`, `data-representation/`, `buses-and-io/`, `computer-networks/` (application protocols nested in `computer-networks/application-protocols/`), `cpu-architecture/`, `databases/`, `memory-hierarchy/`, `operating-systems/`, `overview/`, `storage/`. Images: `static/img/cs/`.
 - Some pages here are Linux "CS backfill" pages linked from `docs/linux/` prerequisites — renaming or moving one breaks the Linux knowledge graph. Grep `docs/linux` for the id before moving.
 
 ## `algorithms/` has a hard gate

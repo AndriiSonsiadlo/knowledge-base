@@ -65,7 +65,7 @@ because later sections assume you know what a register, a cache, and a page faul
 6. **[Operating Systems](../operating-systems/intro.md)** — how one machine multiplexes hardware across many programs.
 7. **[Assembly & Low-Level Programming](../assembly/intro.md)** — the language the ISA actually speaks.
 8. **[Computer Networks](../computer-networks/intro.md)** — how *multiple* machines talk to each other.
-9. **[Application Protocols](../protocols/intro.md)** — the rules built on top of networks (HTTP, DNS, TLS).
+9. **[Application Protocols](../computer-networks/application-protocols/intro.md)** — the rules built on top of networks (HTTP, DNS, TLS).
 10. **[Databases](../databases/intro.md)** — how data is organized, stored, and queried reliably at scale.
 
 ## Edge Cases & Pitfalls

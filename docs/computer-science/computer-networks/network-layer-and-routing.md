@@ -175,7 +175,7 @@ a gateway they weren't expecting to need. Always double check host count math: a
 - [Computer Networks — Overview](./intro.md)
 - [Data Link Layer](./data-link-layer.md)
 - [Transport Layer: TCP & UDP](./transport-layer-tcp-udp.md)
-- [DNS](../protocols/dns.md) — resolves names to the IP addresses this layer routes on.
+- [DNS](./application-protocols/dns.md) — resolves names to the IP addresses this layer routes on.
 - [ARP, ICMP, and Neighbour Discovery](./arp-icmp-and-neighbour-discovery.md) — how a router reaches
   its next hop, and how IP reports failures.
 - [NAT and Connection Tracking](./nat-and-connection-tracking.md) — the NAT section above, in depth.
