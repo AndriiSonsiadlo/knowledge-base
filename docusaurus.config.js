@@ -111,6 +111,7 @@ const config = {
             "./src/css/custom.css",
             "./src/css/linux-components.css",
             "./src/css/workbench.css",
+            "./src/css/interactive.css",
           ],
         },
       }),
@@ -273,7 +274,7 @@ const config = {
               },
               {
                 label: "Computer Science",
-                to: "/docs/computer-science/intro",
+                to: "/docs/computer-science/how-computers-work",
               },
               {
                 label: "Data Science",
