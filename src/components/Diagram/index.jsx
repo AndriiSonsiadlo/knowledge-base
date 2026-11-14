@@ -1,4 +1,5 @@
 import lucideSubset from "@site/src/components/lucide-subset.json";
+import { useEffect, useRef, useState } from "react";
 
 // <Diagram /> — a hand-composed box-and-arrow diagram, styled to replace Mermaid for
 // architecture, layer, and flow pictures. Everything is real text laid out with CSS,
@@ -81,17 +82,54 @@ export function DiagramNode({
   );
 }
 
+// A row that holds right-pointing arrows is a pipeline. If the whole pipeline
+// does not fit on one line it switches to a top-to-bottom stack (data-stacked),
+// so no arrow ever points into empty space after a wrap. Measured, not guessed:
+// rows lay out unwrapped; overflow flips them, and the width they needed is
+// remembered so they flip back once the container is wide enough again.
+function useStackWhenOverflowing() {
+  const ref = useRef(null);
+  const [stacked, setStacked] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el?.querySelector(".kb-dg__arrow--right")) return undefined;
+    let needed = 0;
+    const measure = () => {
+      if (el.dataset.stacked === "true") {
+        if (needed && el.clientWidth >= needed) setStacked(false);
+      } else if (el.scrollWidth > el.clientWidth + 1) {
+        needed = el.scrollWidth;
+        setStacked(true);
+      }
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, stacked];
+}
+
+function Row({ className, children }) {
+  const [ref, stacked] = useStackWhenOverflowing();
+  return (
+    <div ref={ref} className={className} data-stacked={stacked}>
+      {children}
+    </div>
+  );
+}
+
 export function DiagramGroup({ label, accent = false, children }) {
   return (
     <div className={`kb-dg__group${accent ? " kb-dg__group--accent" : ""}`}>
       {label && <div className="kb-dg__group-label">{label}</div>}
-      <div className="kb-dg__row">{children}</div>
+      <Row className="kb-dg__row">{children}</Row>
     </div>
   );
 }
 
 export function DiagramRow({ children }) {
-  return <div className="kb-dg__row kb-dg__row--bare">{children}</div>;
+  return <Row className="kb-dg__row kb-dg__row--bare">{children}</Row>;
 }
 
 export function DiagramArrow({

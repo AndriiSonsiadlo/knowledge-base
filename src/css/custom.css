@@ -1422,6 +1422,8 @@ body {
 
 .kb-dg {
   margin: 1.75rem 0;
+  width: 100%;
+  max-width: 100%;
 }
 
 .kb-dg[data-accent="green"],
@@ -1652,34 +1654,58 @@ body {
   text-align: center;
 }
 
+/* Pipeline rows (those with right arrows) never wrap: DiagramRow measures
+   overflow and sets data-stacked, which turns the row into a column and the
+   right arrows into down arrows. */
+.kb-dg__row:has(> .kb-dg__arrow--right) {
+  flex-wrap: nowrap;
+}
+
+.kb-dg__row:has(> .kb-dg__arrow--right) > .kb-dg__node--card {
+  flex: 1 0 9rem;
+}
+
+.kb-dg__row[data-stacked="true"] {
+  flex-direction: column;
+  align-items: center;
+}
+
+.kb-dg__row[data-stacked="true"] > .kb-dg__node--card {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 24rem;
+}
+
+.kb-dg__row[data-stacked="true"] > .kb-dg__arrow--right {
+  flex-direction: column;
+  padding: 0.25rem 0;
+}
+
+.kb-dg__row[data-stacked="true"] > .kb-dg__arrow--right .kb-dg__arrow-line {
+  width: 1px;
+  height: 1.1rem;
+}
+
+.kb-dg__row[data-stacked="true"] > .kb-dg__arrow--right .kb-dg__arrow-line--head::after {
+  top: auto;
+  bottom: 0;
+  right: auto;
+  left: -3px;
+  transform: rotate(45deg);
+}
+
 @media (max-width: 640px) {
   .kb-dg__canvas {
     padding: 1.1rem 0.9rem;
   }
 
-  .kb-dg__row {
+  /* Rows without arrows simply stack on phones. */
+  .kb-dg__row:not(:has(> .kb-dg__arrow--right)) {
     flex-direction: column;
   }
 
-  .kb-dg__row > .kb-dg__node--card {
+  .kb-dg__row:not(:has(> .kb-dg__arrow--right)) > .kb-dg__node--card {
     flex: 0 0 auto;
-  }
-
-  .kb-dg__arrow--right {
-    flex-direction: column;
-  }
-
-  .kb-dg__arrow--right .kb-dg__arrow-line {
-    width: 1px;
-    height: 1.1rem;
-  }
-
-  .kb-dg__arrow--right .kb-dg__arrow-line--head::after {
-    top: auto;
-    bottom: 0;
-    right: auto;
-    left: -3px;
-    transform: rotate(45deg);
   }
 }
 
