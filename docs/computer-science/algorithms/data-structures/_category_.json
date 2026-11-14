@@ -2,6 +2,8 @@
   "label": "Data Structures",
   "position": 2,
   "link": {
-    "type": "generated-index"
+    "type": "generated-index",
+    "slug": "/computer-science/algorithms/data-structures",
+    "description": "The structures that decide which operations are cheap: arrays, lists, hash tables, trees, heaps, graphs and more."
   }
 }

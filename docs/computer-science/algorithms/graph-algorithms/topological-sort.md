@@ -32,7 +32,7 @@ If the graph has a cycle, no valid ordering exists, and both algorithms below de
 more useful output: "circular dependency between A, B and C" is exactly what a build tool needs to report.
 :::
 
-The [shared directed graph](./intro.md#the-shared-example-graphs) is not a DAG — `C->A` and `F->D`
+The [shared directed graph](./shared-graphs-and-skeleton.md#the-shared-example-graphs) is not a DAG — `C->A` and `F->D`
 each close a cycle, matching the two [SCCs](./strongly-connected-components.md) `{A,B,C}`/`{D,E,F}`.
 The traces below remove both edges: `A->B, B->C, B->D, D->E, E->F`, which is acyclic.
 
@@ -332,7 +332,7 @@ many cores you add, the same argument as [Amdahl's law](../../cpu-architecture/m
 
 ## Related Pages
 
-- [Graph Algorithms — Overview](./intro.md) — the shared directed graph this page's traces run on.
+- [Graph Algorithms — Overview](./shared-graphs-and-skeleton.md) — the shared directed graph this page's traces run on.
 - [Traversal: BFS & DFS](./traversal.md) — both algorithms are traversals with extra bookkeeping.
 - [Cycle Detection](./cycle-detection.md) — the three-colour DFS behind the DFS-based cycle case.
 - [Strongly Connected Components](./strongly-connected-components.md) — the two SCCs the shared graph's back edges create.

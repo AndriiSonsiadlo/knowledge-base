@@ -299,7 +299,7 @@ all.
 
 ## Related Pages
 
-- [Math & Number Theory](./intro.md) — the folder's map of where this arithmetic surfaces elsewhere.
+- [Math & Number Theory](./arithmetic-inside-algorithms.md) — the folder's map of where this arithmetic surfaces elsewhere.
 - [GCD & Modular Arithmetic](./gcd-and-modular-arithmetic.md) — the next arithmetic building block,
   including modular exponentiation used by the probabilistic primality tests mentioned above.
 - [Prefix Sums & Difference Arrays](../problem-solving-patterns/prefix-sums-and-difference-arrays.md) —

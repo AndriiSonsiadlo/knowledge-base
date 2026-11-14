@@ -249,7 +249,7 @@ bounded range" — the same precompute-once trade this folder's sieve page makes
 
 ## Related Pages
 
-- [Math & Number Theory](./intro.md) — the folder's map of where this arithmetic surfaces elsewhere.
+- [Math & Number Theory](./arithmetic-inside-algorithms.md) — the folder's map of where this arithmetic surfaces elsewhere.
 - [GCD & Modular Arithmetic](./gcd-and-modular-arithmetic.md) — fast exponentiation, used to compute
   modular factorial inverses for large-`n` binomial coefficients.
 - [Recurrences & the Master Theorem](../complexity/recurrences-and-master-theorem.md) — the general

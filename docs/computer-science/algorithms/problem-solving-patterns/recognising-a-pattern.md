@@ -1,12 +1,12 @@
 ---
-id: patterns-intro
-title: Problem-Solving Patterns — Overview
-sidebar_label: Overview
+id: recognising-a-pattern
+title: "Recognising a Pattern"
+sidebar_label: "Recognising a Pattern"
 sidebar_position: 0
 tags: [computer-science, algorithms, patterns]
 ---
 
-# Problem-Solving Patterns — Overview
+# Recognising a Pattern
 
 The named algorithms in the earlier sections are instances of a smaller number of recurring
 **strategies**. Recognising the strategy is what lets you solve a problem you have never seen, and it
@@ -23,30 +23,6 @@ earlier position already settled. The second — greedy, dynamic programming, ba
 space of choices, and differs only in how confidently it can skip parts of that space without ever
 visiting them. Recognising which family a problem belongs to is most of the work; picking the exact
 pattern within it is comparatively mechanical.
-
-## In This Section
-
-- **[Two Pointers & Sliding Window](./two-pointers-and-sliding-window.md)** — exploit sortedness or
-  contiguity to replace a nested loop with a single pass.
-- **[Divide & Conquer](./divide-and-conquer.md)** — split, solve independently, combine.
-- **[Greedy Algorithms](./greedy-algorithms.md)** — take the locally best option, when that provably
-  suffices.
-- **[Dynamic Programming](./dynamic-programming.md)** — solve overlapping subproblems once and reuse
-  the answers.
-- **[Backtracking](./backtracking.md)** — search systematically, abandoning branches that cannot work.
-- **[Prefix Sums & Difference Arrays](./prefix-sums-and-difference-arrays.md)** — trade one linear
-  pass now for $O(1)$ range answers later.
-- **[Monotonic Stack & Queue](./monotonic-stack-and-queue.md)** — keep only the candidates that could
-  still be the answer, in sorted order, for free.
-- **[Intervals & Sweep Line](./intervals-and-sweep-line.md)** — turn overlapping ranges into a single
-  ordered pass over their endpoints.
-- **[Fast & Slow Pointers](./fast-and-slow-pointers.md)** — detect cycles and find midpoints in one
-  pass and $O(1)$ space.
-- **[Recursion, Memoization & Tabulation](./recursion-memoization-tabulation.md)** — the bridge from a
-  plain recurrence to a dynamic-programming table.
-- **[Top-K & Streaming](./top-k-and-streaming.md)** — bound the working set to exactly the answer's
-  size, even over a stream you cannot rewind.
-- **[Cheat Sheet](./cheat-sheet.md)** — every pattern above on one page, by signal and complexity.
 
 ## Recognising Which One
 
@@ -70,7 +46,7 @@ are the same pattern wearing different clothes.
 | "Detect a cycle", "find the middle", one pass, $O(1)$ space | [Fast & slow pointers](./fast-and-slow-pointers.md) |
 | A recurrence that recomputes the same call many times | [Memoization / tabulation](./recursion-memoization-tabulation.md) |
 | "Top k", "k-th largest", a stream with no fixed length | [Top-k & streaming](./top-k-and-streaming.md) |
-| "Shortest path", "reachable", "order of dependencies" | [Graph algorithms](../graph-algorithms/intro.md) |
+| "Shortest path", "reachable", "order of dependencies" | [Graph algorithms](../graph-algorithms/shared-graphs-and-skeleton.md) |
 | "Have I seen this before", "count occurrences" | [Hash table](../data-structures/hash-tables.md) |
 
 ## Patterns Combine
@@ -145,7 +121,7 @@ examples. See [Greedy Algorithms](./greedy-algorithms.md) for what such an argum
 
 ## Related Pages
 
-- [Complexity & Analysis](../complexity/intro.md) — for judging whether a pattern's cost is acceptable.
-- [Data Structures](../data-structures/intro.md) — the structures these patterns lean on.
-- [Graph Algorithms](../graph-algorithms/intro.md) — the pattern family for problems already expressed
+- [Complexity & Analysis](../complexity/measuring-algorithm-cost.md) — for judging whether a pattern's cost is acceptable.
+- [Data Structures](../data-structures/choosing-a-data-structure.md) — the structures these patterns lean on.
+- [Graph Algorithms](../graph-algorithms/shared-graphs-and-skeleton.md) — the pattern family for problems already expressed
   as vertices and edges.

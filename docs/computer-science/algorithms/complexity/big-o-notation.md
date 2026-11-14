@@ -249,4 +249,4 @@ $O(n)$ is meaningless until you say what n counts. Two common traps:
 ## Related Pages
 
 - [Common Complexities](./common-complexities.md) — a named algorithm for each growth class, and what a given n costs at realistic hardware speeds.
-- [Sorting Algorithms](../sorting/intro.md) — where these bounds get their most familiar workout.
+- [Sorting Algorithms](../sorting/what-sorting-buys.md) — where these bounds get their most familiar workout.

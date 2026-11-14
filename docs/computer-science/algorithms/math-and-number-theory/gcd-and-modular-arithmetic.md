@@ -275,7 +275,7 @@ no-inverse case explicitly instead of failing silently.
 
 ## Related Pages
 
-- [Math & Number Theory](./intro.md) — the folder's map of where this arithmetic surfaces elsewhere.
+- [Math & Number Theory](./arithmetic-inside-algorithms.md) — the folder's map of where this arithmetic surfaces elsewhere.
 - [Primes & Sieves](./primes-and-sieves.md) — the previous page's sieve, and where fast exponentiation
   reappears inside probabilistic primality tests.
 - [Integers & Two's Complement](../../data-representation/integers-and-twos-complement.md) — the

@@ -121,7 +121,7 @@ workaround, it keeps the complexity correct, and it is simpler than maintaining 
 
 ### Worked trace: Dijkstra's from A
 
-Run on the [shared weighted graph](./intro.md#the-shared-example-graphs). Each row is one real pop
+Run on the [shared weighted graph](./shared-graphs-and-skeleton.md#the-shared-example-graphs). Each row is one real pop
 (stale entries — an earlier, more expensive copy of an already-finalised vertex — are noted but
 change nothing):
 
@@ -333,7 +333,7 @@ path while exploring far fewer vertices; zero turns A\* back into Dijkstra's exa
 
 ## Related Pages
 
-- [Graph Algorithms — Overview](./intro.md) — the shared weighted graph this page's trace runs on.
+- [Graph Algorithms — Overview](./shared-graphs-and-skeleton.md) — the shared weighted graph this page's trace runs on.
 - [Traversal: BFS & DFS](./traversal.md) — BFS as the unweighted special case.
 - [Heaps & Priority Queues](../data-structures/heaps.md) — the structure Dijkstra's complexity depends on.
 - [Network Layer & Routing](../../computer-networks/network-layer-and-routing.md) — these algorithms in production.

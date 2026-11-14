@@ -234,4 +234,4 @@ point.
 - [Two Pointers & Sliding Window](./two-pointers-and-sliding-window.md) — another linear scan over
   sorted data, for contiguous ranges rather than a global event order.
 - [Heaps](../data-structures/heaps.md) — the min-heap that tracks the earliest-ending room.
-- [Problem-Solving Patterns](./intro.md) — where this pattern sits among the others.
+- [Problem-Solving Patterns](./recognising-a-pattern.md) — where this pattern sits among the others.

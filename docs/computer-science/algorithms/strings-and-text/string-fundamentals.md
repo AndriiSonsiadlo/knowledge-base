@@ -14,7 +14,7 @@ equality. None of the three are wrong to use — they are the only way to work w
 languages — but each has a shape (linear, or accidentally quadratic) that determines whether the
 matching algorithm built on top of them keeps its advertised bound or silently loses it.
 
-The root cause of all three is the same fact from [the folder introduction](./intro.md): strings
+The root cause of all three is the same fact from [the folder introduction](./why-strings-differ.md): strings
 are immutable in Python, C#, and most managed languages (`std::string` is a deliberate
 exception — see below). "Modifying" an immutable string is not a modification at all, it is
 building a brand-new string and discarding the old one. Whether that costs $O(1)$ amortized or $O(n)$
@@ -236,7 +236,7 @@ property of the algorithm, not an accident of one interpreter's memory managemen
 
 ## Related Pages
 
-- [Strings & Text Introduction](./intro.md) — why alphabet size, immutability, and comparison cost define this whole folder.
+- [Strings & Text Introduction](./why-strings-differ.md) — why alphabet size, immutability, and comparison cost define this whole folder.
 - [Naive Matching & Rabin-Karp](./naive-matching-and-rabin-karp.md) — where an $O(m)$ comparison, done once per alignment, becomes the $O(nm)$ baseline this folder improves on.
 - [KMP & the Z-Algorithm](./kmp-and-z-algorithm.md) — a matcher that gets its worst-case bound precisely by never re-comparing a character it has already seen.
 - [Character Encoding](../../data-representation/character-encoding.md) — what a "character" is, a separate question from what it costs to build or compare one.

@@ -37,7 +37,7 @@ and that single difference determines the order, the memory profile, and which p
 
 ### Worked trace: BFS queue vs. DFS stack, side by side
 
-Both searches run on the [shared undirected graph](./intro.md#the-shared-example-graphs) from `A`,
+Both searches run on the [shared undirected graph](./shared-graphs-and-skeleton.md#the-shared-example-graphs) from `A`,
 with each vertex's neighbours visited in the order the edge list introduces them (`B, C` for `A`;
 `A, C, D` for `B`; and so on). BFS enqueues a neighbour the moment it is first seen; DFS pushes it
 and may push it again before ever popping it, relying on the post-pop check to discard the stale

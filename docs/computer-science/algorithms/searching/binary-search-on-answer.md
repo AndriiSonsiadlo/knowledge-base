@@ -259,7 +259,7 @@ search gets over a linear scan of an array, just paid per probe instead of per c
 
 - [Binary Search](./binary-search.md) — the half-open boundary template this page reuses on a range
   instead of an array.
-- [Sorting Algorithms](../sorting/intro.md) — why the array form needs sorted data and this form does
+- [Sorting Algorithms](../sorting/what-sorting-buys.md) — why the array form needs sorted data and this form does
   not need any data at all, only a predicate.
 - [Two Pointers & Sliding Window](../problem-solving-patterns/two-pointers-and-sliding-window.md) —
   another technique that turns an $O(n^{2})$ brute force into $O(n)$ by exploiting monotonicity, in a

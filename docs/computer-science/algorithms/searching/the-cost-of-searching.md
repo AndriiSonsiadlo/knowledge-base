@@ -1,12 +1,12 @@
 ---
-id: searching-intro
-title: Searching Algorithms — Overview
-sidebar_label: Overview
+id: the-cost-of-searching
+title: "The Cost of Searching"
+sidebar_label: "The Cost of Searching"
 sidebar_position: 0
 tags: [computer-science, algorithms, searching]
 ---
 
-# Searching Algorithms — Overview
+# The Cost of Searching
 
 Every algorithm in this folder answers the same question — "is this value present, and where" — but
 each one pays for the answer differently. Linear search pays nothing up front and $O(n)$ every time it
@@ -19,19 +19,6 @@ your **workload** — how many times you look something up before the data chang
 a question about which algorithm is cleverest. This page works that trade-off out with actual
 arithmetic, because "sorting is worth it if you search often enough" is true but useless until you know
 what "often enough" means for your n.
-
-## In This Section
-
-- **[Linear Search](./linear-search.md)** — check each element. No preconditions, no preparation, and
-  the only option when there is no ordering to exploit.
-- **[Binary Search](./binary-search.md)** — halve the search space each step. Requires sorted, random-access
-  data, and is notoriously easy to get subtly wrong at the boundaries.
-- **[Binary Search on the Answer](./binary-search-on-answer.md)** — the same halving idea applied to a
-  range of candidate answers instead of an array, for problems phrased as "find the smallest/largest
-  value for which a condition holds."
-- **[Exponential & Ternary Search](./exponential-and-ternary-search.md)** — exponential search for
-  unbounded or streamed input where the size is not known in advance, and ternary search for finding an
-  extremum of a unimodal function rather than a target value.
 
 ## The Options, Compared
 
@@ -153,4 +140,4 @@ flowchart TD
 
 - [Hash Tables](../data-structures/hash-tables.md) — the $O(1)$ option, and its conditions.
 - [Balanced Trees](../data-structures/balanced-trees.md) — when the data keeps changing.
-- [Sorting Algorithms](../sorting/intro.md) — the preparation step binary search depends on.
+- [Sorting Algorithms](../sorting/what-sorting-buys.md) — the preparation step binary search depends on.

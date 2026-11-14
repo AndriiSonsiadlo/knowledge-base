@@ -2,6 +2,8 @@
   "label": "Graph Algorithms",
   "position": 5,
   "link": {
-    "type": "generated-index"
+    "type": "generated-index",
+    "slug": "/computer-science/algorithms/graph-algorithms",
+    "description": "Traversal, shortest paths, spanning trees, ordering, connectivity and flow on graphs."
   }
 }

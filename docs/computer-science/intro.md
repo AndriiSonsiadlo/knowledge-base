@@ -35,7 +35,7 @@ reasoning.
 | <Icon icon="lucide:network" inline /> | [Computer Networks](./computer-networks/intro.md) | OSI/TCP-IP models, data link, IP, TCP/UDP |
 | <Icon icon="lucide:lock" inline /> | [Application Protocols](./computer-networks/application-protocols/intro.md) | DNS, HTTP/HTTPS, TLS |
 | <Icon icon="lucide:database" inline /> | [Databases](./databases/intro.md) | Relational model, indexing, ACID, NoSQL/CAP |
-| <Icon icon="lucide:waypoints" inline /> | [Algorithms & Data Structures](./algorithms/intro.md) | Complexity analysis, core data structures, sorting, searching, graph algorithms, problem-solving patterns |
+| <Icon icon="lucide:waypoints" inline /> | [Algorithms & Data Structures](/knowledge-base/docs/computer-science/algorithms) | Complexity analysis, core data structures, sorting, searching, graph algorithms, problem-solving patterns |
 
 ## Suggested Reading Path
 

@@ -1,12 +1,12 @@
 ---
-id: math-intro
-title: Math & Number Theory
-sidebar_label: Introduction
+id: arithmetic-inside-algorithms
+title: "Arithmetic Inside Algorithms"
+sidebar_label: "Arithmetic in Algorithms"
 sidebar_position: 0
 tags: [computer-science, algorithms, math, number-theory]
 ---
 
-# Math & Number Theory
+# Arithmetic Inside Algorithms
 
 Every algorithm folder so far has assumed arithmetic just works: a hash function combines numbers,
 a randomized pivot picks an index, a DP table counts something. This folder is about the arithmetic
@@ -149,5 +149,5 @@ cheaper, or safer against an adversary, than repeating the naive approach from s
 - [Quicksort](../sorting/quicksort.md) — the randomized pivot that this folder's last page explains.
 - [Hash Tables](../data-structures/hash-tables.md) — where a randomized hash function defeats an
   adversary who knows the deterministic one.
-- [Complexity](../complexity/intro.md) — the cost vocabulary (worst / average / amortized) every
+- [Complexity](../complexity/measuring-algorithm-cost.md) — the cost vocabulary (worst / average / amortized) every
   claim in this folder uses.

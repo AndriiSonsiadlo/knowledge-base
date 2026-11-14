@@ -1,12 +1,12 @@
 ---
-id: strings-intro
-title: Strings & Text
-sidebar_label: Introduction
+id: why-strings-differ
+title: "Why Strings Need Their Own Algorithms"
+sidebar_label: "Why Strings Differ"
 sidebar_position: 0
 tags: [computer-science, algorithms, strings]
 ---
 
-# Strings & Text
+# Why Strings Need Their Own Algorithms
 
 A string is an array — but three things about it break the assumptions the rest of this section
 leans on. First, the "alphabet" is a parameter, not a constant: an array of 32-bit integers has an

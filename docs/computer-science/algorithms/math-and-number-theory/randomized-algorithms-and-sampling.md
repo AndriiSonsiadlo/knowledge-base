@@ -252,7 +252,7 @@ can least afford.
 
 ## Related Pages
 
-- [Math & Number Theory](./intro.md) — the folder's map of where this arithmetic surfaces elsewhere.
+- [Math & Number Theory](./arithmetic-inside-algorithms.md) — the folder's map of where this arithmetic surfaces elsewhere.
 - [Quicksort](../sorting/quicksort.md) — the randomized-pivot variant this page's adversarial-input
   argument justifies.
 - [Hash Tables](../data-structures/hash-tables.md) — randomized hash seeding, the same defense against

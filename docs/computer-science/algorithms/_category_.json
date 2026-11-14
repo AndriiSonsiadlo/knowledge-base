@@ -2,6 +2,8 @@
   "label": "Algorithms & Data Structures",
   "position": 12,
   "link": {
-    "type": "generated-index"
+    "type": "generated-index",
+    "slug": "/computer-science/algorithms",
+    "description": "How to choose and analyse algorithms and data structures, and what each one costs on real hardware."
   }
 }

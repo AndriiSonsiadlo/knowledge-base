@@ -1,40 +1,17 @@
 ---
-id: graph-algorithms-intro
-title: Graph Algorithms — Overview
-sidebar_label: Overview
+id: shared-graphs-and-skeleton
+title: "Shared Example Graphs and the Search Skeleton"
+sidebar_label: "Shared Graphs & Skeleton"
 sidebar_position: 0
 tags: [computer-science, algorithms, graphs]
 ---
 
-# Graph Algorithms — Overview
+# Shared Example Graphs and the Search Skeleton
 
 Once a problem is expressed as a [graph](../data-structures/graphs.md), a small set of algorithms
 answers most of the questions worth asking about it: what is reachable, what is closest, and in what
 order can things be done. Recognising that a problem *is* a graph problem is usually harder than
 running the algorithm afterwards.
-
-## In This Section
-
-- **[Traversal: BFS & DFS](./traversal.md)** — the two ways to visit every reachable vertex, and why
-  the choice of queue or stack changes everything downstream.
-- **[Shortest Paths](./shortest-paths.md)** — BFS for unweighted graphs, Dijkstra's for non-negative
-  weights, Bellman–Ford and Floyd–Warshall once weights can be negative or every pair matters.
-- **[Topological Sort](./topological-sort.md)** — ordering a DAG so every dependency comes first,
-  with a cycle as the diagnostic failure mode rather than a crash.
-- **[Cycle Detection](./cycle-detection.md)** — three-colour DFS for directed graphs, the
-  parent-edge trap for undirected ones, and functional graphs as a special case.
-- **[Minimum Spanning Trees](./minimum-spanning-trees.md)** — Kruskal's and Prim's, and the single
-  cut property that makes both of them correct.
-- **[Strongly Connected Components](./strongly-connected-components.md)** — Kosaraju's two passes
-  and Tarjan's one, and the condensation DAG they both agree on.
-- **[Bipartite Graphs & Coloring](./bipartite-graphs-and-coloring.md)** — two-colouring by BFS, and
-  what it means for a matching to exist at all.
-- **[Network Flow](./network-flow.md)** — Ford–Fulkerson, augmenting paths, and the max-flow
-  min-cut theorem that ties flow back to a cut.
-- **[A\* & Heuristic Search](./a-star-and-heuristic-search.md)** — Dijkstra's with a hint, and what
-  admissibility buys you.
-- **[Cheat Sheet](./cheat-sheet.md)** — every algorithm above on one page, by complexity and
-  use case.
 
 ## Choosing an Algorithm
 

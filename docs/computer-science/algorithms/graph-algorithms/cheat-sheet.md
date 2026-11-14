@@ -8,7 +8,7 @@ tags: [computer-science, algorithms, graphs, cheat-sheet]
 
 # Graph Algorithms Cheat Sheet
 
-This page is a reference, not a tutorial — see [Graph Algorithms Overview](./intro.md) for a first
+This page is a reference, not a tutorial — see [Graph Algorithms Overview](./shared-graphs-and-skeleton.md) for a first
 read through the folder. Every complexity below names its case (best / average / amortized / worst);
 the full argument for each lives on that algorithm's own page, alongside its worked trace.
 
@@ -121,7 +121,7 @@ single most common mistake this flow is meant to prevent — see the Dijkstra da
 
 ## Related Pages
 
-- [Graph Algorithms Overview](./intro.md) — the folder's first read, with the shared vocabulary this
+- [Graph Algorithms Overview](./shared-graphs-and-skeleton.md) — the folder's first read, with the shared vocabulary this
   cheat sheet assumes.
 - [Traversal: BFS & DFS](./traversal.md) — the primitive every other algorithm on this page builds on.
 - [Shortest Paths](./shortest-paths.md) — Dijkstra's, Bellman-Ford, and Floyd-Warshall, compared directly.

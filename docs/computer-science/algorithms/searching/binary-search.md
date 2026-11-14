@@ -330,5 +330,5 @@ earlier and did not, this is where it surfaces — as a wrong answer, far from t
 ## Related Pages
 
 - [Linear Search](./linear-search.md) — the no-preconditions alternative.
-- [Sorting Algorithms](../sorting/intro.md) — the prerequisite step.
+- [Sorting Algorithms](../sorting/what-sorting-buys.md) — the prerequisite step.
 - [Balanced Trees](../data-structures/balanced-trees.md) — binary search made incrementally updatable.

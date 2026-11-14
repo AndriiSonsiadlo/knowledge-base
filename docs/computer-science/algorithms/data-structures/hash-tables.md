@@ -324,4 +324,4 @@ silent and genuinely hard-to-find leak. Use immutable keys.
 
 - [Arrays & Dynamic Arrays](./arrays.md) — the backing store, and the source of the amortized-rehash argument.
 - [Balanced Trees](./balanced-trees.md) — the ordered alternative.
-- [Searching Algorithms](../searching/intro.md) — where hashing sits among the ways to find things.
+- [Searching Algorithms](../searching/the-cost-of-searching.md) — where hashing sits among the ways to find things.

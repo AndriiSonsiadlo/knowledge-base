@@ -252,4 +252,4 @@ preferred specifically for the $O(1)$ space, and because it works even when the 
   applied to.
 - [Two Pointers & Sliding Window](./two-pointers-and-sliding-window.md) — the sibling two-pointer
   technique for arrays, where both pointers move over an index instead of a `next` pointer.
-- [Problem-Solving Patterns](./intro.md) — where this pattern sits among the others.
+- [Problem-Solving Patterns](./recognising-a-pattern.md) — where this pattern sits among the others.

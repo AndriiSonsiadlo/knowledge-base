@@ -1,12 +1,12 @@
 ---
-id: complexity-intro
-title: Complexity & Analysis — Overview
-sidebar_label: Overview
+id: measuring-algorithm-cost
+title: "Measuring Algorithm Cost"
+sidebar_label: "Measuring Cost"
 sidebar_position: 0
 tags: [computer-science, algorithms, complexity, big-o]
 ---
 
-# Complexity & Analysis — Overview
+# Measuring Algorithm Cost
 
 Measuring an algorithm by timing it tells you about your laptop, your compiler, your input, and the
 background processes competing with you. **Complexity analysis** asks a different question — how does
@@ -32,23 +32,6 @@ complexity claim on this site is qualified with a **case**:
 Quoting a bound without its case is the single most common error in this material: "insertion sort is
 $O(n)$" is true only in the best case (an already-sorted array) and false in general — its worst case is
 $O(n^{2})$. A bare "$O(n)$" with no case attached should be read as suspicious, not authoritative.
-
-## In This Section
-
-- **[Big-O Notation](./big-o-notation.md)** — what the notation actually asserts, the formal ∃c, n₀
-  definition, and how O relates to Ω, Θ, o and ω.
-- **[Common Complexities](./common-complexities.md)** — the growth classes you will actually meet, one
-  named algorithm per class, and what a given n costs at realistic hardware speeds.
-- **[Amortized Analysis](./amortized-analysis.md)** — bounding the average cost per operation over any
-  sequence, for structures like a dynamic array where most operations are cheap and a few are not.
-- **[Recurrences & the Master Theorem](./recurrences-and-master-theorem.md)** — solving the equations
-  that describe divide-and-conquer cost, from `T(n) = 2T(n/2) + O(n)` to a closed form.
-- **[Space Complexity](./space-complexity.md)** — the same asymptotic language applied to memory,
-  including the stack cost recursion is easy to forget.
-- **[P, NP & Intractability](./p-np-and-intractability.md)** — the boundary between "slow" and
-  "no known efficient algorithm at all", and why the distinction matters in practice.
-- **[Cheat Sheet](./cheat-sheet.md)** — every bound in this folder on one page, for lookup rather than
-  learning.
 
 ## Three ways to count the same loop
 
@@ -129,6 +112,23 @@ The lesson is not that $O(n^2)$ is forbidden — for n = 100 it is entirely fine
 correct code, worst case included. The lesson is that the input size decides, and that the decision
 changes character somewhere around n = 10,000.
 
+## Complexity Versus the Machine
+
+Complexity analysis deliberately ignores the machine. That is its strength and its blind spot. Several results here only make sense in light of it:
+
+- **Binary search beats linear search asymptotically but not always in practice** on small arrays,
+  because linear search is [cache-friendly](../../memory-hierarchy/cpu-caches.md) and binary search
+  jumps around.
+- **Hash tables are $O(1)$ on paper** and can still be slow, for the same reason — see the load-factor
+  curves on the [hash tables](../data-structures/hash-tables.md) page.
+- **B-trees exist instead of binary trees** in databases purely because of
+  [storage](../../storage/intro.md) access granularity, not because of anything algorithmic.
+- **Quicksort usually beats mergesort** despite identical average complexity, largely because it
+  sorts in place and touches memory sequentially.
+
+An algorithm's complexity class tells you how it scales. The machine underneath tells you what it
+costs. You need both.
+
 ## Recall
 
 <Recall
@@ -154,5 +154,5 @@ changes character somewhere around n = 10,000.
 
 - [Big-O Notation](./big-o-notation.md) — the formal definition behind the asymptotic column above.
 - [Common Complexities](./common-complexities.md) — a named algorithm for each growth class.
-- [Sorting Algorithms](../sorting/intro.md) — the classic worked example of an $O(n^2)$ versus $O(n \log n)$ choice.
-- [Data Structures](../data-structures/intro.md) — every structure is a set of complexity trade-offs made concrete.
+- [Sorting Algorithms](../sorting/what-sorting-buys.md) — the classic worked example of an $O(n^2)$ versus $O(n \log n)$ choice.
+- [Data Structures](../data-structures/choosing-a-data-structure.md) — every structure is a set of complexity trade-offs made concrete.

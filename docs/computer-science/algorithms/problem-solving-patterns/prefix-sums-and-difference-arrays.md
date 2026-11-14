@@ -333,7 +333,7 @@ difference array; interleaved, a Fenwick tree — the $O(\log n)$ is the price o
 ## Related Pages
 
 - [Two Pointers & Sliding Window](./two-pointers-and-sliding-window.md) — the other way to kill an $O(n^{2})$ range enumeration, for contiguous, monotone ranges.
-- [Problem-Solving Patterns](./intro.md) — where this pattern sits among the others.
+- [Problem-Solving Patterns](./recognising-a-pattern.md) — where this pattern sits among the others.
 - [Arrays](../data-structures/arrays.md) — the contiguous layout that makes the $O(n)$ build a single cache-friendly pass.
 - [Integers & Two's Complement](../../data-representation/integers-and-twos-complement.md) — the overflow that silently corrupts a C++ prefix array.
 - [Segment Trees & Fenwick Trees](../data-structures/segment-trees-and-fenwick.md) — what to reach for once the array starts changing.

@@ -247,4 +247,4 @@ factor a monotonic deque avoids entirely.
   invariant on top of.
 - [Deques & Ring Buffers](../data-structures/deques-and-ring-buffers.md) — the structure backing the
   monotonic queue.
-- [Problem-Solving Patterns](./intro.md) — where this pattern sits among the others.
+- [Problem-Solving Patterns](./recognising-a-pattern.md) — where this pattern sits among the others.

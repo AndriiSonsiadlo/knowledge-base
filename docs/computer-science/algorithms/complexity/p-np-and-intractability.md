@@ -200,7 +200,7 @@ What to do once a problem is confirmed intractable:
   intractable problems fall into.
 - [Recurrences & the Master Theorem](./recurrences-and-master-theorem.md) — for bounding the algorithms
   used *within* an exponential-but-small-n or fixed-parameter approach.
-- [Graph Algorithms](../graph-algorithms/intro.md) — vertex cover, clique and colouring as graph
+- [Graph Algorithms](../graph-algorithms/shared-graphs-and-skeleton.md) — vertex cover, clique and colouring as graph
   problems, several of which this page's reduction touches directly.
 - [Cheat Sheet](./cheat-sheet.md) — where recognising intractability fits among the section's other
   analysis methods.

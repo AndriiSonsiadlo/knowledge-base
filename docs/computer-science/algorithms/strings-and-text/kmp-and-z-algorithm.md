@@ -326,7 +326,7 @@ CLRS 4th ed. §32.2 for Rabin-Karp's analysis and Sedgewick & Wayne §5.3 for th
 
 ## Related Pages
 
-- [Strings & Text Introduction](./intro.md) — how this page's guarantee fits among the folder's other matchers.
+- [Strings & Text Introduction](./why-strings-differ.md) — how this page's guarantee fits among the folder's other matchers.
 - [String Fundamentals](./string-fundamentals.md) — the $O(m)$ comparison cost this algorithm is built to never pay twice.
 - [Naive Matching & Rabin-Karp](./naive-matching-and-rabin-karp.md) — the $O(nm)$ baseline this page's failure function eliminates, and the hash-based alternative for multiple patterns.
 - [Suffix Structures & Autocomplete](./suffix-structures-and-autocomplete.md) — when the pattern isn't known until query time, a structure built once from the text replaces re-running this search per query.

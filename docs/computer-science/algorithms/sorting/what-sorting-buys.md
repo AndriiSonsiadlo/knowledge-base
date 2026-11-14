@@ -1,12 +1,12 @@
 ---
-id: sorting-intro
-title: Sorting Algorithms — Overview
-sidebar_label: Overview
+id: what-sorting-buys
+title: "What Sorting Buys"
+sidebar_label: "What Sorting Buys"
 sidebar_position: 0
 tags: [computer-science, algorithms, sorting]
 ---
 
-# Sorting Algorithms — Overview
+# What Sorting Buys
 
 Sorting is the most-studied problem in the field, and not because arranging things in order is
 especially useful on its own. It is studied because it is the smallest problem where every major
@@ -34,35 +34,6 @@ almost immediately. This is why a database builds an index (a sorted structure, 
 of lookups, rather than scanning the table fresh every time. It is also why sorting data you will only
 ever scan once, or search zero times, is pure waste — the upfront cost is real and it does not pay for
 itself without repeated reads.
-
-## In This Section
-
-**The quadratic sorts** — simple, in-place, and genuinely useful at small sizes:
-
-- **[Overview](./intro.md)** — this page: what sorting buys you, the lower bound, and the map below.
-- **[Bubble Sort](./bubble-sort.md)** — the one everybody learns and nobody should use; kept for the inversion-counting argument it teaches.
-- **[Selection Sort](./selection-sort.md)** — minimises writes to exactly n − 1, at the cost of never finishing early.
-- **[Insertion Sort](./insertion-sort.md)** — the one that is actually used, as the base case inside faster sorts.
-
-**The efficient comparison sorts** — $O(n \log n)$, and the basis of every real implementation:
-
-- **[Mergesort](./mergesort.md)** — stable, predictable, needs $O(n)$ extra space.
-- **[Quicksort](./quicksort.md)** — in place and usually fastest, with a quadratic worst case.
-- **[Heapsort](./heapsort.md)** — worst-case $O(n \log n)$ in place, but poor cache locality.
-
-**Sorts that escape the comparison bound**, by exploiting something known about the keys:
-
-- **[Counting, Radix & Bucket Sort](./counting-radix-bucket-sort.md)** — $O(n)$ for bounded-range or fixed-width keys.
-
-**Related problems that do not need a full sort:**
-
-- **[Quickselect](./quickselect.md)** — the k-th smallest element in $O(n)$ average, without sorting anything.
-- **[External & Parallel Sorting](./external-and-parallel-sorting.md)** — sorting data larger than memory, or across many cores.
-
-**Then the decision itself:**
-
-- **[Choosing a Sort](./choosing-a-sort.md)** — what real standard libraries do (Timsort, introsort, pdqsort), and why.
-- **[Cheat Sheet](./cheat-sheet.md)** — every bound in this folder on one page, for lookup rather than learning.
 
 ## At a Glance
 
@@ -126,6 +97,30 @@ structure substituted in for a linear scan; counting/radix/bucket sort show what
 comparison model is abandoned outright; and quickselect and external sorting show that "sort
 everything" is itself often more work than the problem actually requires.
 
+## Same Input, Three Operations
+
+Three pages across the algorithms folders trace the same four numbers, `[5, 1, 8, 3]`, deliberately — not because the
+example is special, but because reusing it turns three unrelated pages into a comparison device. Once
+you have watched `[5, 1, 8, 3]` get sorted, you recognise it instantly when it shows up again being
+searched or heapified, and you can compare *what changes* rather than re-reading a new input from
+scratch:
+
+```text
+[Insertion Sort]   [5, 1, 8, 3] --shift 5 right--> [1, 5, 8, 3] --shift 8,5 right--> [1, 3, 5, 8]
+[Linear Search]    [5, 1, 8, 3] --scan for 8-->     hit at index 2, after 3 comparisons
+[Heaps]            [5, 1, 8, 3] --heapify (min)-->  [1, 3, 8, 5]   (every parent <= its children)
+```
+
+- [Insertion Sort](./insertion-sort.md) shifts `5` and `8` one slot right as `1` and `3` find
+  their place, ending sorted.
+- [Linear Search](../searching/linear-search.md) scans the same four values left to right looking for
+  `8`, finding it on the third comparison — no reordering, just a scan.
+- [Heaps](../data-structures/heaps.md) reorganises the same values into heap order, not sorted order:
+  `[1, 3, 8, 5]` satisfies "every parent is smaller than its children" without being fully sorted.
+
+Three different operations, one shared starting point — the differences in what happens to the array
+are the point, not the array itself.
+
 ## Recall
 
 <Recall
@@ -149,7 +144,7 @@ everything" is itself often more work than the problem actually requires.
 
 ## Related Pages
 
-- [Complexity & Analysis](../complexity/intro.md) — where the lower-bound argument is developed.
+- [Complexity & Analysis](../complexity/measuring-algorithm-cost.md) — where the lower-bound argument is developed.
 - [Divide & Conquer](../problem-solving-patterns/divide-and-conquer.md) — the pattern behind mergesort and quicksort.
 - [Heaps & Priority Queues](../data-structures/heaps.md) — the structure heapsort is built on.
 - [Binary Search](../searching/binary-search.md) — the $O(\log n)$ payoff that sorting exists to enable.

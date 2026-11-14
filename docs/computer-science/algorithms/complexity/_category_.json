@@ -2,6 +2,8 @@
   "label": "Complexity & Analysis",
   "position": 1,
   "link": {
-    "type": "generated-index"
+    "type": "generated-index",
+    "slug": "/computer-science/algorithms/complexity",
+    "description": "Big-O and its relatives, recurrences, amortized and space cost, and where tractability ends."
   }
 }

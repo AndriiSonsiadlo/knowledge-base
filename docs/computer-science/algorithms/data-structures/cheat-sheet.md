@@ -100,7 +100,7 @@ table underneath it.
 
 ## Related Pages
 
-- [Data Structures — Overview](./intro.md) — the section's starting point, for the reasoning behind
+- [Data Structures — Overview](./choosing-a-data-structure.md) — the section's starting point, for the reasoning behind
   why this folder is organised the way it is.
 - [Hash Tables](./hash-tables.md) — the single most common answer on the decision flow above, and the
   baseline every other row is compared against.

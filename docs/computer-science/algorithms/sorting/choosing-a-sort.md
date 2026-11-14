@@ -180,6 +180,6 @@ Write `<`, never `<=`, in a comparator.
 
 ## Related Pages
 
-- [Sorting Algorithms — Overview](./intro.md) — the comparison table for all six algorithms.
-- [Complexity & Analysis](../complexity/intro.md) — including why $O(n)$ sorts need assumptions about the keys.
+- [Sorting Algorithms — Overview](./what-sorting-buys.md) — the comparison table for all six algorithms.
+- [Complexity & Analysis](../complexity/measuring-algorithm-cost.md) — including why $O(n)$ sorts need assumptions about the keys.
 - [Heaps & Priority Queues](../data-structures/heaps.md) — for the top-k and median cases above.

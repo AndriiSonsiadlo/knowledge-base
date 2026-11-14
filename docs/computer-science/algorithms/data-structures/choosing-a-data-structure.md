@@ -1,12 +1,12 @@
 ---
-id: data-structures-intro
-title: Data Structures — Overview
-sidebar_label: Overview
+id: choosing-a-data-structure
+title: "Choosing a Data Structure"
+sidebar_label: "Choosing a Structure"
 sidebar_position: 0
 tags: [computer-science, algorithms, data-structures]
 ---
 
-# Data Structures — Overview
+# Choosing a Data Structure
 
 A data structure is a decision about **which operations you want to be cheap**. There is no structure
 that makes everything fast; each one buys speed on some operations by giving it up on others, and
@@ -14,24 +14,6 @@ picking well means knowing which operations your code actually performs most.
 
 Every page in this folder answers the same question from a different direction — "what am I doing to
 this collection most often, and what does that cost?" — for one specific shape of data.
-
-## In This Section
-
-- **[Arrays & Dynamic Arrays](./arrays.md)** — contiguous memory, $O(1)$ indexing, and the amortized cost of growth.
-- **[Linked Lists](./linked-lists.md)** — $O(1)$ splicing, and why they lose to arrays more often than textbooks suggest.
-- **[Stacks & Queues](./stacks-and-queues.md)** — restricted access disciplines, LIFO and FIFO.
-- **[Hash Tables](./hash-tables.md)** — expected $O(1)$ lookup, collisions, and load factor.
-- **[Trees & Binary Search Trees](./trees.md)** — hierarchical structure and ordered traversal.
-- **[Balanced Trees](./balanced-trees.md)** — AVL, red-black and B-trees: keeping depth logarithmic.
-- **[Heaps & Priority Queues](./heaps.md)** — cheap access to the smallest or largest element.
-- **[Graphs](./graphs.md)** — representing arbitrary relationships, and the cost of each representation.
-- **[Union-Find](./union-find.md)** — "are these two things in the same group?", with groups that only merge.
-- **[Tries](./tries.md)** — keying by position instead of by comparison, for prefix queries.
-- **[Segment Trees & Fenwick Trees](./segment-trees-and-fenwick.md)** — range queries and range updates in $O(\log n)$.
-- **[Deques & Ring Buffers](./deques-and-ring-buffers.md)** — $O(1)$ at both ends, and the fixed-capacity variant that never allocates.
-- **[Probabilistic Data Structures](./probabilistic-structures.md)** — trading a small, bounded error for sublinear space.
-- **[LRU & LFU Caches](./lru-and-lfu-caches.md)** — the hash-table-plus-list pattern that makes eviction $O(1)$.
-- **[Cheat Sheet](./cheat-sheet.md)** — every bound in this folder on one page, for lookup rather than learning.
 
 ## Complexity at a Glance
 
@@ -146,5 +128,5 @@ gives up.
 
 ## Related Pages
 
-- [Complexity & Analysis](../complexity/intro.md) — the vocabulary the tables above are written in.
+- [Complexity & Analysis](../complexity/measuring-algorithm-cost.md) — the vocabulary the tables above are written in.
 - [Memory Hierarchy & RAM](../../memory-hierarchy/intro.md) — why the constant factors diverge so sharply from the operation counts.

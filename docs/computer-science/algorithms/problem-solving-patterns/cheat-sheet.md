@@ -8,7 +8,7 @@ tags: [computer-science, algorithms, patterns, cheat-sheet]
 
 # Problem-Solving Patterns Cheat Sheet
 
-This page is a reference, not a tutorial — see [Problem-Solving Patterns Overview](./intro.md) for a
+This page is a reference, not a tutorial — see [Problem-Solving Patterns Overview](./recognising-a-pattern.md) for a
 first read through the folder. Every complexity below names its case (best / average / worst); the
 full argument for each lives on that pattern's own page, alongside its worked trace.
 
@@ -122,7 +122,7 @@ plausible-looking greedy choice is provably wrong.
 
 ## Related Pages
 
-- [Problem-Solving Patterns Overview](./intro.md) — the folder's first read, with the shared vocabulary
+- [Problem-Solving Patterns Overview](./recognising-a-pattern.md) — the folder's first read, with the shared vocabulary
   this cheat sheet assumes.
 - [Dynamic Programming](./dynamic-programming.md) — the pattern most often confused with Divide &
   Conquer, and the one this cheat sheet's trap warns about.
