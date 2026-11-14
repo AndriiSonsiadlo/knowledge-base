@@ -18,14 +18,20 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 // Layout: <Diagram> stacks its children top to bottom. <DiagramGroup> (framed, dotted)
 // and <DiagramRow> (unframed) place their children side by side and wrap on narrow
 // screens. <DiagramArrow> points down by default; inside a row use direction="right".
+//
+// Flow mode: <Diagram flow> sends a pulse along every arrow in document order, so
+// the reader sees the path a request or packet takes; <DiagramArrow flow> animates
+// a single arrow. A pause button appears whenever something moves. Under
+// prefers-reduced-motion the pulses are not drawn; flowing arrows are coloured
+// with the accent instead, so the path is still marked.
 
-function Glyph({ name }) {
+export function Glyph({ name, className = "kb-dg__icon" }) {
   if (!name) return null;
   const data = lucideSubset.icons[name];
   if (!data) return null;
   return (
     <svg
-      className="kb-dg__icon"
+      className={className}
       xmlns="http://www.w3.org/2000/svg"
       viewBox={`0 0 ${data.width ?? lucideSubset.width} ${data.height ?? lucideSubset.height}`}
       aria-hidden="true"
@@ -35,12 +41,58 @@ function Glyph({ name }) {
   );
 }
 
-export function Diagram({ title, caption, accent = "green", children }) {
+// Staggers the pulses so they travel the diagram in reading order. Runs after
+// hydration only (inline style set on the DOM), so server and client HTML match.
+function useFlowOrder(ref, enabled, all) {
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || !enabled) return;
+    const arrows = root.querySelectorAll(
+      all ? ".kb-dg__arrow" : ".kb-dg__arrow--flow",
+    );
+    arrows.forEach((a, i) => {
+      a.style.setProperty("--kb-dg-flow-i", String(i));
+    });
+  }, [ref, enabled, all]);
+}
+
+export function Diagram({
+  title,
+  caption,
+  accent = "green",
+  flow = false,
+  children,
+}) {
+  const ref = useRef(null);
+  const [paused, setPaused] = useState(false);
+  const [hasFlow, setHasFlow] = useState(flow);
+  useEffect(() => {
+    if (!flow && ref.current?.querySelector(".kb-dg__arrow--flow"))
+      setHasFlow(true);
+  }, [flow]);
+  useFlowOrder(ref, hasFlow, flow);
   return (
-    <figure className="kb-dg" data-accent={accent} aria-label={title}>
+    <figure
+      ref={ref}
+      className={`kb-dg${flow ? " kb-dg--flow" : ""}`}
+      data-accent={accent}
+      data-paused={paused || undefined}
+      aria-label={title}
+    >
       <div className="kb-dg__canvas">
         {title && <div className="kb-dg__title">{title}</div>}
         <div className="kb-dg__stack">{children}</div>
+        {hasFlow && (
+          <button
+            type="button"
+            className="kb-dg__flow-toggle"
+            aria-pressed={paused}
+            onClick={() => setPaused((p) => !p)}
+          >
+            <Glyph name={paused ? "play" : "pause"} />
+            <span>{paused ? "Play flow" : "Pause flow"}</span>
+          </button>
+        )}
       </div>
       {caption && <figcaption className="kb-dg__caption">{caption}</figcaption>}
     </figure>
@@ -140,19 +192,24 @@ export function DiagramArrow({
   icon,
   direction = "down",
   dashed = false,
+  flow = false,
 }) {
   return (
     <div
-      className={`kb-dg__arrow kb-dg__arrow--${direction}${dashed ? " kb-dg__arrow--dashed" : ""}`}
+      className={`kb-dg__arrow kb-dg__arrow--${direction}${dashed ? " kb-dg__arrow--dashed" : ""}${flow ? " kb-dg__arrow--flow" : ""}`}
     >
-      <span className="kb-dg__arrow-line" />
+      <span className="kb-dg__arrow-line">
+        <span className="kb-dg__pulse" aria-hidden="true" />
+      </span>
       {(label || icon) && (
         <span className="kb-dg__arrow-label">
           <Glyph name={icon} />
           {label && <span>{label}</span>}
         </span>
       )}
-      <span className="kb-dg__arrow-line kb-dg__arrow-line--head" />
+      <span className="kb-dg__arrow-line kb-dg__arrow-line--head">
+        <span className="kb-dg__pulse kb-dg__pulse--late" aria-hidden="true" />
+      </span>
     </div>
   );
 }

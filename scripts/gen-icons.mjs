@@ -28,6 +28,9 @@ const WANT = [
 	"eye", "eye-off", "file-text", "user", "users", "brain", "server", "cloud", "globe",
 	"monitor", "smartphone", "key", "message-square", "workflow", "git-branch",
 	"arrow-right", "circle-alert", "check", "x", "inbox", "send", "filter", "gauge",
+	// interactive kit controls (Trace, Simulator, Arrange, Diagram flow)
+	"play", "pause", "skip-back", "skip-forward", "rotate-ccw", "grip-vertical", "shuffle",
+	"chevron-left", "chevron-right",
 ];
 
 const out = { prefix: "lucide", icons: {}, width: full.width ?? 24, height: full.height ?? 24 };
