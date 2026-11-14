@@ -69,6 +69,30 @@
   outline-offset: 2px;
 }
 
+/* Kit lists sit inside .markdown, whose prose rules add markers, padding,
+   vertical spacing and display: list-item. Undo them for kit internals. */
+.markdown :is(.kb-tr, .kb-sim, .kb-ar) :is(ol, ul) {
+  padding-left: 0;
+  margin-bottom: 0;
+  list-style: none;
+}
+
+.markdown :is(.kb-tr, .kb-sim, .kb-ar) :is(ol, ul) > li {
+  margin-block: 0;
+}
+
+.markdown li.kb-tr__cell {
+  display: grid;
+}
+
+.markdown li.kb-sim__bar {
+  display: grid;
+}
+
+.markdown li:is(.kb-ar__slot, .kb-ar__item) {
+  display: flex;
+}
+
 .kb-kit__icon {
   width: 1rem;
   height: 1rem;
