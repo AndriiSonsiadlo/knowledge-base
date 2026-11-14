@@ -3,118 +3,193 @@ id: instruction-set-architecture
 title: Instruction Set Architecture (ISA)
 sidebar_label: Instruction Set Architecture
 sidebar_position: 2
-tags: [computer-science, cpu, isa, risc, cisc, x86, arm]
+tags: [computer-science, cpu, isa, risc, cisc, x86, arm, risc-v]
 ---
 
 # Instruction Set Architecture (ISA)
 
+A compiled program is a stream of bytes. For those bytes to mean the same thing on a laptop from
+2015 and a server from 2025, something must fix what each byte pattern does, which registers exist,
+and how memory is addressed. That fixed contract is the **instruction set architecture (ISA)**.
+Everything else about a processor (how many pipeline stages it has, how big its caches are, how it
+predicts branches) is the **microarchitecture**, and can change freely between chip generations as
+long as the contract holds.
 
-An **Instruction Set Architecture** is the set of instructions a CPU can execute, plus the rules for
-how they're encoded as bits, what registers exist, and how memory is addressed. It's a *contract*:
-software compiled for an ISA will run correctly on any chip implementing that ISA, no matter how
-different the internal microarchitecture is. x86-64, ARM64 (AArch64), and RISC-V are the three ISAs
-you'll encounter most often today.
+This page explains what the contract contains, how the three ISAs you will meet today (x86-64,
+AArch64, RISC-V) differ in shape, and how one line of C turns into each of them.
 
-## Core Concepts
+**Prerequisites:** [How Computers Work](../how-computers-work.md) (what a CPU, memory and a
+program are).
 
-| Term | Meaning |
-|---|---|
-| **Opcode** | The part of an instruction's encoding that identifies *which* operation to perform. |
-| **Operand** | A value an instruction acts on — a register, a memory address, or a literal constant. |
-| **Addressing mode** | How an instruction specifies where an operand lives (register, immediate, memory, memory+offset...). |
-| **Register file** | The set of named, fixed-size storage slots the ISA exposes (e.g., x86-64 has 16 general-purpose 64-bit registers). |
-| **Machine code** | The raw binary encoding of instructions — what the CPU actually fetches and decodes. |
-| **Assembly language** | A human-readable, near 1:1 text representation of machine code (see [Assembly](/knowledge-base/docs/computer-science/assembly)). |
+## The contract and what sits below it
 
-:::info[ISA vs. microarchitecture]
-This distinction matters: the ISA is the stable interface (your compiled binary works on any x86-64
-chip); the microarchitecture is the implementation detail that changes every chip generation and is
-where most performance engineering happens.
-:::
+<Diagram title="One contract, many implementations" accent="blue" caption="Software only sees the ISA. Two chips with the same ISA run the same binary, however different their insides are.">
+  <DiagramNode icon="file-text" title="Compiled program">Machine code: a sequence of encoded instructions.</DiagramNode>
+  <DiagramArrow label="relies only on" />
+  <DiagramNode variant="pill" accent>ISA: instructions, encodings, registers, memory model, privilege rules</DiagramNode>
+  <DiagramArrow label="implemented by" />
+  <DiagramGroup label="Microarchitectures (invisible to the program)">
+    <DiagramNode icon="cpu" title="Chip A">Short pipeline, small caches, in-order.</DiagramNode>
+    <DiagramNode icon="cpu" title="Chip B">Deep pipeline, out-of-order, large caches.</DiagramNode>
+  </DiagramGroup>
+</Diagram>
 
-## CISC vs. RISC
+An ISA specification defines:
 
-```mermaid
-flowchart TB
-    subgraph CISC["CISC (x86-64)"]
-        C1["Fewer, more powerful instructions"]
-        C2["Variable-length encoding (1-15 bytes)"]
-        C3["Instructions can read/modify memory directly"]
-    end
-    subgraph RISC["RISC (ARM64, RISC-V)"]
-        R1["Many simple, uniform instructions"]
-        R2["Fixed-length encoding (e.g., 32 bits)"]
-        R3["Load/store architecture: ALU ops only touch registers"]
-    end
-```
-
-| Aspect | CISC (x86-64) | RISC (ARM64 / RISC-V) |
+| Part | What it fixes | Example |
 |---|---|---|
-| Instruction count | Large, with complex addressing modes | Small, orthogonal instruction set |
-| Encoding | Variable length | Fixed length (simpler to decode) |
-| Memory access | Many instructions can touch memory directly | Only explicit `load`/`store` instructions touch memory |
-| Typical use | Desktops, servers (x86-64) | Mobile, embedded, and increasingly servers/desktops (Apple Silicon, AWS Graviton) |
-| Design tradeoff | Denser code, more complex decode hardware | Simpler decode, relies on the compiler to schedule instructions well |
+| **Instructions** | The operations that exist and their exact effect on state | `ADD` adds two operands and writes the result and flags |
+| **Encoding** | Which bit pattern means which instruction | x86-64 `48 01 D8` is `add rax, rbx` |
+| **Architectural registers** | The named storage the program can use | x86-64: 16 general-purpose 64-bit registers |
+| **Addressing modes** | How an instruction names a memory operand | `[base + index*scale + displacement]` on x86-64 |
+| **Memory model** | Which reorderings of loads and stores other cores may observe | x86 TSO vs Arm's weaker model, see [memory ordering](./memory-ordering-and-consistency.md) |
+| **Privilege and exceptions** | Which instructions are restricted, and what happens on faults | [Privilege levels](./privilege-levels-and-protection.md), [exceptions](./exceptions-traps-and-interrupts.md) |
 
-:::info[The distinction has blurred]
-Modern x86-64 chips decode CISC instructions into simpler internal **micro-ops** (µops) and execute
-those with a RISC-like pipeline internally. The CISC/RISC label today says more about the *external*
-instruction encoding than about the actual execution hardware.
+An **opcode** is the field of an encoding that selects the operation; **operands** are what it acts
+on (a register, an immediate constant, or a memory location). **Assembly language** is a
+human-readable spelling of the same instructions, one line per instruction; the
+[Assembly](/knowledge-base/docs/computer-science/assembly) section teaches reading it.
+
+## Two design philosophies
+
+Early ISAs (x86 began in 1978) were designed when memory was expensive and compilers were weak, so
+single instructions did a lot: read memory, compute, and write memory in one go. This style is
+called **CISC** (complex instruction set computer). In the 1980s, RISC (reduced instruction set
+computer) designs bet the other way: few, uniform instructions that are easy to decode and pipeline,
+with only explicit loads and stores touching memory (a **load/store architecture**).
+
+| Aspect | x86-64 (CISC) | AArch64 (RISC) | RISC-V (RISC) |
+|---|---|---|---|
+| Instruction length | Variable, 1 to 15 bytes | Fixed 32 bits | 32 bits; optional 16-bit compressed forms (C extension) |
+| General-purpose registers | 16 (`rax`..`r15`) | 31 (`x0`..`x30`) plus a zero/stack register | 32 (`x0`..`x31`, `x0` always reads 0) |
+| Arithmetic on memory operands | Yes (`add eax, [rdi]`) | No: load, operate, store | No: load, operate, store |
+| Licensing | Intel and AMD | Licensed by Arm | Open standard, royalty-free |
+
+Sources for the table: Intel SDM Vol. 1 section 3.4 (registers) and Vol. 2 chapter 2
+(instruction format and the 15-byte limit); Arm Architecture Reference Manual for A-profile, chapter on the A64 instruction
+set; RISC-V Unprivileged ISA specification, chapters on RV64I and the C extension.
+
+:::info[The labels describe the encoding, not the engine]
+Modern x86-64 cores decode each instruction into one or more simpler internal operations
+(**micro-ops**) and execute those on a RISC-like core. Intel's optimization manual describes this
+front end for each microarchitecture. So "CISC vs RISC" today mostly tells you how hard the decoder's
+job is, not how the execution units work.
 :::
 
-## Practical Usage: Reading an Instruction
+## Decoding an instruction, byte by byte
 
-An x86-64 instruction like `add rax, rbx` (add register `rbx` into register `rax`) is encoded
-roughly as:
+Take `add rax, rbx` (x86-64: `rax = rax + rbx`). The assembler emits three bytes:
 
 ```text
-48 01 D8
-│  │  └─ ModRM byte: encodes operands (rax, rbx) and addressing mode
-│  └──── Opcode: 01 = ADD, operand direction register→register/memory
-└─────── REX prefix: 48 = 64-bit operand size
+48 01 d8
 ```
 
-The CPU's decode stage reverses this: split the byte stream into prefix, opcode, and operand-encoding
-fields, then figure out which registers and which operation are involved. This is one reason
-variable-length CISC decoding is more complex than fixed-length RISC decoding — the decoder doesn't
-know how many bytes the *next* instruction will need until it has decoded the current one.
+<Walkthrough title="Decoding 48 01 D8" accent="blue" caption="Field layout from Intel SDM Vol. 2, chapter 2 (instruction format) and the ADD entry in chapter 3.">
+  <Step title="Prefix: 48">
 
-## Edge Cases & Pitfalls
+`0x48` is a **REX prefix** (`0100 W R X B` with `W=1`). `W=1` says "the operands are 64 bits wide".
+Without it, the same opcode would be a 32-bit `add eax, ebx`.
 
-:::warning[ISA extensions fragment the landscape]
-Not every x86-64 CPU supports every instruction. Extensions like AVX-512 (wide vector math) or AES-NI
-(hardware AES) must be feature-detected at runtime (`CPUID` on x86) before use, or the program will
-crash with an illegal-instruction fault on older/different hardware.
-:::
+  </Step>
+  <Step title="Opcode: 01">
 
-- **Endianness** is part of the ISA contract: x86-64 and ARM64 are little-endian by default (least
-  significant byte first in memory), which matters when reading raw memory dumps or writing
-  cross-platform binary formats.
-- Cross-compiling for a different ISA (e.g., building ARM64 binaries on an x86-64 machine) fails at
-  the *instruction encoding* level if you accidentally link against a library built for the wrong ISA.
+`0x01` is `ADD r/m64, r64`: add a register into a register-or-memory operand. The decoder now knows
+an operand-description byte follows.
 
-## Comparisons
+  </Step>
+  <Step title="ModRM: D8">
 
-| ISA | Bit width | Typical domain | Licensing |
-|---|---|---|---|
-| x86-64 | 64-bit | Desktops, servers, gaming | Proprietary (Intel/AMD) |
-| ARM64 (AArch64) | 64-bit | Mobile, Apple Silicon, AWS Graviton | Licensed IP (Arm Holdings) |
-| RISC-V | 32/64/128-bit | Embedded, academia, growing server interest | Open, royalty-free |
+`0xD8` = `11 011 000` in binary. `mod=11` means the r/m operand is a register, not memory.
+`reg=011` is <StepChange>`rbx`</StepChange> (the source), `r/m=000` is <StepChange>`rax`</StepChange>
+(the destination).
+
+  </Step>
+  <Step title="Length known only now">
+
+The decoder could not know this instruction was 3 bytes until it had read the prefix, the opcode, and
+the ModRM byte. Only then can it find where the next instruction starts. A fixed-length ISA knows
+every boundary in advance: instruction `k` starts at byte `4k`.
+
+  </Step>
+</Walkthrough>
+
+That last step is the practical cost of variable length: decoding several x86 instructions per cycle
+requires finding boundaries in parallel, which needs extra hardware. AArch64's fixed 32-bit width
+makes this trivial.
+
+## One line of C, two ISAs
+
+The same function compiled with `-O2` (GCC on x86-64, Clang targeting AArch64):
+
+```c title="c.c"
+int f(int *p, int b) { return *p += b; }
+```
+
+<Tabs groupId="isa">
+<TabItem value="x86" label="x86-64">
+
+```text
+f:
+    movl  (%rdi), %eax      # load *p
+    addl  %esi, %eax        # add b
+    movl  %eax, (%rdi)      # store back to *p
+    ret
+```
+
+</TabItem>
+<TabItem value="arm" label="AArch64">
+
+```text
+f:
+    ldr  w9, [x0]           // load *p
+    mov  x8, x0
+    add  w0, w9, w1         // add b
+    str  w0, [x8]           // store back to *p
+    ret
+```
+
+</TabItem>
+</Tabs>
+
+(GCC's `endbr64`, a control-flow-integrity marker, is omitted from the x86 listing.)
+
+Both compilers chose load, add, store here, because the result is also the return value. x86 could
+have written `addl %esi, (%rdi)` in one instruction; AArch64 has no such form. The arguments arrive
+in different registers too (`rdi`/`esi` vs `x0`/`w1`). Which register carries which argument is not
+the ISA but the **calling convention**, an agreement layered on top of it (see
+[calling conventions](../assembly/calling-conventions-and-the-stack.md)).
+
+## Pitfalls
+
+- **"Same ISA" does not mean "same instructions available".** x86-64 has optional extensions (AVX2,
+  AVX-512, AES-NI). Running an AVX-512 instruction on a CPU without it raises an invalid-opcode
+  exception. Programs detect features at run time with `CPUID` (x86) or the ID registers / OS
+  hwcaps (Arm) before using them.
+- **Microarchitecture leaks into performance, not correctness.** The ISA promises results, never
+  timing. Two chips with the same ISA can differ several-fold in speed on the same binary.
+- **Byte order is an ISA property.** x86-64 is little-endian; AArch64 and RISC-V are little-endian in
+  normal use. Raw memory dumps and binary file formats must state their byte order.
+- **Calling conventions are not the ISA.** Linux and Windows use different x86-64 conventions on the
+  same hardware.
+
+## Recall
+
+<Arrange title="Match each property to its ISA" slots={["x86-64", "AArch64", "RISC-V"]} items={["Variable length, 1 to 15 bytes", "Fixed 32-bit, 31 general registers", "Open standard, x0 hardwired to zero"]} />
+
+<Recall
+  invariant="The ISA is the contract (instructions, encodings, registers, memory model, privilege). The microarchitecture is everything below it and is free to change."
+  costs={[["Variable-length decode", "boundaries found serially or with extra hardware"], ["Fixed-length decode", "boundaries known: instruction k at byte 4k"], ["Load/store ISA", "more instructions, each simpler"]]}
+  reachFor="Explaining why a binary runs on one CPU but not another, or why x86 and Arm compile the same C differently."
+  trap="Assuming every x86-64 CPU has every extension: AVX-512 on a CPU without it is an invalid-opcode fault. Check CPUID first." />
 
 ## References
 
-- Arm, [Armv8-A Architecture Reference Manual](https://developer.arm.com/documentation/ddi0487/latest) — official ISA reference.
-- RISC-V International, [RISC-V ISA Specifications](https://riscv.org/technical/specifications/) — official, freely available spec.
-- Intel, [64 and IA-32 Architectures Software Developer's Manuals](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html).
-
-### Books & Videos
-
-- David Patterson & Andrew Waterman, *The RISC-V Reader* — a short, approachable book contrasting
-  RISC-V's design decisions against x86 and ARM.
-- [Compiler Explorer](https://godbolt.org/) — paste C/C++/Rust code and see the exact x86-64, ARM64,
-  or RISC-V instructions it compiles to, side by side.
+- Intel, [64 and IA-32 Architectures Software Developer's Manuals](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html): Vol. 1 section 3.4 (registers), Vol. 2 chapter 2 (instruction format, REX, ModRM, 15-byte limit).
+- Arm, [Arm Architecture Reference Manual for A-profile architecture](https://developer.arm.com/documentation/ddi0487/latest): A64 instruction set and register file.
+- RISC-V International, [RISC-V ISA Specifications](https://riscv.org/technical/specifications/): Unprivileged ISA (RV64I, C extension).
+- Encodings and listings on this page were produced with GNU `as`/`objdump`, GCC `-O2` (x86-64) and Clang `-O2 --target=aarch64-linux-gnu`.
 
 ## Related Pages
 
-- [Fetch-Decode-Execute Cycle](./fetch-decode-execute-cycle.md)
-- [Assembly & Low-Level Programming](/knowledge-base/docs/computer-science/assembly)
+- [The Fetch-Decode-Execute Cycle](./fetch-decode-execute-cycle.md): what the CPU does with each instruction once it has the bytes.
+- [Registers and Instructions](../assembly/registers-and-instructions.md): the x86-64 register set and common instructions in practice.
