@@ -1,5 +1,5 @@
 import { Glyph } from "@site/src/components/Diagram";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 // <Simulator /> — parameters on the left, a live view on the right.
 //
@@ -21,12 +21,24 @@ import { useId, useState } from "react";
 //   </Simulator>
 //
 // A param with `options: [{ value, label }]` renders as a select instead of a slider.
+// A param with `kind: "bits"` renders a row of toggle buttons, one per bit, MSB
+// first; its value is an unsigned integer below 2^width (`width` up to 32).
+// Optional `fields: [{ label, bits }]` (MSB first, summing to `width`) labels and
+// tints groups of bits, e.g. the sign / exponent / fraction of a float.
+// A param with `kind: "text"` renders a text box; its value is the string.
+// <SimBits value width fields highlight> draws the same bit row read-only in a view.
 
 function initial(params) {
   return Object.fromEntries(params.map((p) => [p.id, p.value]));
 }
 
 function show(p, v) {
+  if (p.kind === "bits" && !p.format)
+    return `0x${(v >>> 0)
+      .toString(16)
+      .toUpperCase()
+      .padStart(Math.ceil(p.width / 4), "0")}`;
+  if (p.kind === "text" && !p.format) return `${[...v].length} chars`;
   if (p.options) return p.options.find((o) => o.value === v)?.label ?? v;
   if (p.format) return p.format(v);
   return `${v}${p.unit ? ` ${p.unit}` : ""}`;
@@ -62,7 +74,27 @@ function SimulatorBody({
                     {show(p, v)}
                   </output>
                 </label>
-                {p.options ? (
+                {p.kind === "bits" ? (
+                  <BitToggles
+                    id={id}
+                    label={p.label}
+                    width={p.width}
+                    fields={p.fields}
+                    value={v}
+                    onChange={(nv) => set(p.id, nv)}
+                  />
+                ) : p.kind === "text" ? (
+                  <input
+                    id={id}
+                    className="kb-sim__text"
+                    type="text"
+                    value={v}
+                    maxLength={p.maxLength ?? 64}
+                    spellCheck={false}
+                    autoComplete="off"
+                    onChange={(e) => set(p.id, e.target.value)}
+                  />
+                ) : p.options ? (
                   <select
                     id={id}
                     className="kb-sim__select"
@@ -148,5 +180,133 @@ export function SimBars({ items = [], unit = "" }) {
         );
       })}
     </ul>
+  );
+}
+
+// Splits `width` bits into labelled groups, MSB first. Without `fields`, one
+// unlabelled group per nibble so long rows stay readable.
+function groupsOf(width, fields) {
+  if (fields?.length) return fields;
+  const out = [];
+  for (let left = width; left > 0; left -= 4)
+    out.push({ bits: Math.min(4, left) });
+  return out;
+}
+
+function bitAt(value, i) {
+  return i >= 32 ? 0 : Math.floor(value / 2 ** i) % 2;
+}
+
+// Bit row with one toggle button per bit. The row is a toolbar: Tab reaches it,
+// Left/Right move between bits, Space/Enter flips one.
+function BitToggles({ id, label, width = 8, fields, value, onChange }) {
+  const refs = useRef([]);
+  const flip = (i) => {
+    const on = bitAt(value, i);
+    onChange(on ? value - 2 ** i : value + 2 ** i);
+  };
+  const onKey = (e, i) => {
+    let to = null;
+    if (e.key === "ArrowLeft") to = Math.min(width - 1, i + 1);
+    if (e.key === "ArrowRight") to = Math.max(0, i - 1);
+    if (e.key === "Home") to = width - 1;
+    if (e.key === "End") to = 0;
+    if (to === null) return;
+    e.preventDefault();
+    refs.current[to]?.focus();
+  };
+  let hi = width;
+  return (
+    <div
+      id={id}
+      role="toolbar"
+      aria-label={`${label}: bits, most significant first`}
+      className="kb-sim__bitrow"
+    >
+      {groupsOf(width, fields).map((g, gi) => {
+        const top = hi;
+        hi -= g.bits;
+        return (
+          <span
+            key={top}
+            className="kb-sim__bitgroup"
+            data-field={fields?.length ? gi % 4 : undefined}
+          >
+            <span className="kb-sim__bitcells">
+              {Array.from({ length: g.bits }, (_, k) => {
+                const i = top - 1 - k;
+                const on = bitAt(value, i);
+                return (
+                  <button
+                    key={i}
+                    ref={(el) => {
+                      refs.current[i] = el;
+                    }}
+                    type="button"
+                    className={`kb-sim__bit${on ? " is-on" : ""}`}
+                    aria-pressed={on === 1}
+                    aria-label={`bit ${i}${g.label ? ` (${g.label})` : ""}`}
+                    tabIndex={i === width - 1 ? 0 : -1}
+                    onClick={() => flip(i)}
+                    onKeyDown={(e) => onKey(e, i)}
+                  >
+                    {on}
+                  </button>
+                );
+              })}
+            </span>
+            {g.label && <span className="kb-sim__bitlabel">{g.label}</span>}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+// Read-only bit row for a Simulator view. `highlight` is a list of bit indexes
+// drawn in the accent (e.g. the bits a mask changed).
+export function SimBits({
+  value = 0,
+  width = 8,
+  fields,
+  highlight = [],
+  label,
+}) {
+  let hi = width;
+  return (
+    <div
+      className="kb-sim__bitrow is-static"
+      role="img"
+      aria-label={`${label ? `${label}: ` : ""}${Array.from({ length: width }, (_, k) => bitAt(value, width - 1 - k)).join("")}`}
+    >
+      {label && <span className="kb-sim__bitname">{label}</span>}
+      {groupsOf(width, fields).map((g, gi) => {
+        const top = hi;
+        hi -= g.bits;
+        return (
+          <span
+            key={top}
+            className="kb-sim__bitgroup"
+            data-field={fields?.length ? gi % 4 : undefined}
+          >
+            <span className="kb-sim__bitcells">
+              {Array.from({ length: g.bits }, (_, k) => {
+                const i = top - 1 - k;
+                const on = bitAt(value, i);
+                return (
+                  <span
+                    key={i}
+                    className={`kb-sim__bit${on ? " is-on" : ""}${highlight.includes(i) ? " is-hot" : ""}`}
+                  >
+                    {on}
+                  </span>
+                );
+              })}
+            </span>
+            {g.label && <span className="kb-sim__bitlabel">{g.label}</span>}
+          </span>
+        );
+      })}
+    </div>
   );
 }

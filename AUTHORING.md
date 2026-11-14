@@ -261,6 +261,8 @@ Parameters (sliders or selects) drive a live view computed from them. The child 
 
 - Param fields: `id`, `label`, `value` (initial), `min`/`max`/`step`, `unit`, `format(v)`, `hint`, or `options: [{ value, label }]` for a select. A Reset button restores initial values.
 - `<SimBars items>`: `label` (unique), `value`, `max`, `highlight`, `unit`, `format(v)`.
+- Bit-level params: `{ id, label, kind: "bits", width: 8, value: 5, fields: [{ label: "sign", bits: 1 }, ...] }` renders one toggle button per bit (MSB first, value is an unsigned integer, `width` up to 32; Tab reaches the row, Left/Right move, Space flips). `fields` (MSB first, summing to `width`) labels and tints bit groups. `{ id, label, kind: "text", value: "é" }` renders a text box whose value is the string.
+- `<SimBits value width fields highlight label />` draws the same bit row read-only inside the view; `highlight` lists bit indexes to ring in the accent. View helpers `className="kb-sim__big"` (large result line) and `kb-sim__note` (muted note) are available for render-function output.
 - The model must be real: formulas from a cited source, numbers labelled as illustrative where they are. Keep the view pure (no timers, no randomness) so the server HTML matches.
 
 ### `<Arrange>`
