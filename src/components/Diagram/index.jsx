@@ -1,5 +1,5 @@
 import lucideSubset from "@site/src/components/lucide-subset.json";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 // <Diagram /> — a hand-composed box-and-arrow diagram, styled to replace Mermaid for
 // architecture, layer, and flow pictures. Everything is real text laid out with CSS,
@@ -87,10 +87,13 @@ export function DiagramNode({
 // so no arrow ever points into empty space after a wrap. Measured, not guessed:
 // rows lay out unwrapped; overflow flips them, and the width they needed is
 // remembered so they flip back once the container is wide enough again.
+const useIsoLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 function useStackWhenOverflowing() {
   const ref = useRef(null);
   const [stacked, setStacked] = useState(false);
-  useEffect(() => {
+  useIsoLayoutEffect(() => {
     const el = ref.current;
     if (!el?.querySelector(".kb-dg__arrow--right")) return undefined;
     let needed = 0;

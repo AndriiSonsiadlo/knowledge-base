@@ -1659,6 +1659,9 @@ body {
    right arrows into down arrows. */
 .kb-dg__row:has(> .kb-dg__arrow--right) {
   flex-wrap: nowrap;
+  /* Start-aligned so overflow spills right only and scrollWidth is exact;
+     centered rows spill both ways and the measurement undercounts. */
+  justify-content: safe center;
 }
 
 .kb-dg__row:has(> .kb-dg__arrow--right) > .kb-dg__node--card {
@@ -1692,6 +1695,11 @@ body {
   right: auto;
   left: -3px;
   transform: rotate(45deg);
+}
+
+.kb-dg__row[data-stacked="true"] > .kb-dg__arrow--right.kb-dg__arrow--dashed .kb-dg__arrow-line {
+  border-top-width: 0;
+  border-left-width: 1px;
 }
 
 @media (max-width: 640px) {
