@@ -782,6 +782,8 @@ html[data-theme] .theme-doc-sidebar-menu .menu__list .menu__list .menu__link.men
 
 /* Code listings: editor tab title, quiet chrome */
 html[data-theme] .theme-code-block { border: 1px solid var(--wb-rule); overflow: hidden; }
+/* Inside a tab panel the tabs card already draws the outer edge: drop the code block's own border so there is one line, not two. */
+html[data-theme] .tabs-container [role="tabpanel"] > .theme-code-block:only-child { border: 0; border-radius: 0 0 0.7rem 0.7rem; margin: 0; }
 html[data-theme] [class*='codeBlockTitle_'] {
   border-bottom: 1px solid var(--wb-rule);
   box-shadow: inset 0 2px 0 var(--wb-accent);
