@@ -48,13 +48,7 @@ function move(arr, from, to) {
   return out;
 }
 
-export default function Arrange({
-  title,
-  caption,
-  accent = "green",
-  items = [],
-  slots,
-}) {
+function ArrangeBoard({ title, caption, accent = "green", items = [], slots }) {
   const seed = hash(items.join("\u0000"));
   const [order, setOrder] = useState(() => shuffle(items.length, seed));
   const [grabbed, setGrabbed] = useState(null);
@@ -76,6 +70,14 @@ export default function Arrange({
     return to;
   };
 
+  const grabFrom = useRef(null);
+  // Tabbing out of the list drops a picked-up card. (A blur caused by React
+  // moving the node has no relatedTarget and is ignored.)
+  const onBlur = (e) => {
+    const to = e.relatedTarget;
+    if (to && !listRef.current?.contains(to)) setGrabbed(null);
+  };
+
   const onKeyDown = (e, pos) => {
     const key = e.key;
     if (key === " " || key === "Enter") {
@@ -85,6 +87,7 @@ export default function Arrange({
         setAnnounce(`Dropped ${items[order[pos]]} at position ${pos + 1}.`);
       } else {
         setGrabbed(pos);
+        grabFrom.current = pos;
         setAnnounce(
           `Picked up ${items[order[pos]]}. Use the arrow keys to move it, Space to drop.`,
         );
@@ -100,41 +103,70 @@ export default function Arrange({
       } else {
         cardRefs.current[to]?.focus();
       }
-    } else if (key === "Escape" && grabbed !== null) {
+    } else if (key === "Escape" && grabbed === pos) {
+      // Cancel: put the card back where it was picked up.
+      const from = grabFrom.current ?? pos;
+      place(pos, from);
       setGrabbed(null);
-      setAnnounce("Dropped.");
+      setAnnounce(
+        `Cancelled. ${items[order[pos]]} back at position ${from + 1}.`,
+      );
     }
   };
 
   // Pointer drag: the card follows the pointer; crossing a neighbour's
-  // midpoint swaps the order. Pointer capture keeps events on the card.
+  // midpoint moves it one slot. Drag position lives in a ref, updated
+  // synchronously, so several pointermove events between renders never read a
+  // stale slot; state only re-renders the transform. Pointer capture keeps the
+  // Move/up listeners sit on window: React re-inserting the moved node in the
+  // list releases pointer capture, so card-level listeners would go deaf.
+  const dragRef = useRef(null);
   const onPointerDown = (e, pos) => {
     if (e.button !== 0) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setDragging({ pos, startY: e.clientY, dy: 0 });
+    dragRef.current = { pos, startY: e.clientY, id: e.pointerId };
+    setDragging({ pos, dy: 0 });
+    const move = (ev) => {
+      if (ev.pointerId === e.pointerId) moveRef.current(ev);
+    };
+    const up = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      onPointerUp();
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
   };
   const onPointerMove = (e) => {
-    if (!dragging) return;
-    const dy = e.clientY - dragging.startY;
-    const cards = cardRefs.current;
-    const me = cards[dragging.pos];
+    const d = dragRef.current;
+    if (!d) return;
+    const me = cardRefs.current[d.pos];
     if (!me) return;
     const h = me.offsetHeight + 8;
-    let pos = dragging.pos;
-    let start = dragging.startY;
-    if (dy > h / 2 && pos < order.length - 1) {
-      place(pos, pos + 1, false);
-      pos += 1;
-      start += h;
-    } else if (dy < -h / 2 && pos > 0) {
-      place(pos, pos - 1, false);
-      pos -= 1;
-      start -= h;
+    // One event can cover several slots (fast drag, coalesced events).
+    for (;;) {
+      const dy = e.clientY - d.startY;
+      if (dy > h / 2 && d.pos < order.length - 1) {
+        place(d.pos, d.pos + 1, false);
+        d.pos += 1;
+        d.startY += h;
+      } else if (dy < -h / 2 && d.pos > 0) {
+        place(d.pos, d.pos - 1, false);
+        d.pos -= 1;
+        d.startY -= h;
+      } else break;
     }
-    setDragging({ pos, startY: start, dy: e.clientY - start });
+    setDragging({ pos: d.pos, dy: e.clientY - d.startY });
   };
+  // Latest handler for the window listener (it closes over current `order`).
+  const moveRef = useRef(null);
+  moveRef.current = onPointerMove;
   const onPointerUp = () => {
-    if (dragging) cardRefs.current[dragging.pos]?.focus();
+    const d = dragRef.current;
+    dragRef.current = null;
+    if (d) cardRefs.current[d.pos]?.focus();
     setDragging(null);
   };
 
@@ -199,13 +231,10 @@ export default function Arrange({
                       : undefined
                   }
                   aria-roledescription="sortable card"
-                  aria-label={`${label}, position ${pos + 1} of ${order.length}${state === "ok" ? ", correct" : state === "bad" ? ", wrong place" : ""}`}
-                  aria-pressed={grabbed === pos}
+                  aria-label={`${label}, position ${pos + 1} of ${order.length}${grabbed === pos ? ", picked up" : ""}${state === "ok" ? ", correct" : state === "bad" ? ", wrong place" : ""}`}
+                  onBlur={onBlur}
                   onKeyDown={(e) => onKeyDown(e, pos)}
                   onPointerDown={(e) => onPointerDown(e, pos)}
-                  onPointerMove={onPointerMove}
-                  onPointerUp={onPointerUp}
-                  onPointerCancel={onPointerUp}
                 >
                   <Glyph name="grip-vertical" className="kb-ar__grip" />
                   <span className="kb-ar__num">{pos + 1}</span>
@@ -228,11 +257,11 @@ export default function Arrange({
           className="kb-ar__btn kb-ar__btn--primary"
           onClick={check}
         >
-          <Glyph name="check" className="kb-tr__icon" />
+          <Glyph name="check" className="kb-kit__icon" />
           <span>Check</span>
         </button>
         <button type="button" className="kb-ar__btn" onClick={reset}>
-          <Glyph name="shuffle" className="kb-tr__icon" />
+          <Glyph name="shuffle" className="kb-kit__icon" />
           <span>Shuffle</span>
         </button>
         <button type="button" className="kb-ar__btn" onClick={reveal}>
@@ -246,10 +275,16 @@ export default function Arrange({
             : ""}
         </span>
       </div>
-      <div className="kb-ar__live" aria-live="assertive">
+      <div className="kb-ar__live" aria-live="polite">
         {announce}
       </div>
       {caption && <div className="kb-ar__caption">{caption}</div>}
     </section>
   );
+}
+
+// Keyed on the items, so changing them (hot reload) starts a fresh board
+// instead of indexing a stale order.
+export default function Arrange(props) {
+  return <ArrangeBoard key={(props.items ?? []).join("\u0000")} {...props} />;
 }
