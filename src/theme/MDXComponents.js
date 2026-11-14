@@ -1,3 +1,4 @@
+import Arrange from "@site/src/components/Arrange";
 import Cast from "@site/src/components/Cast";
 import {
   Diagram,
@@ -12,7 +13,9 @@ import Lab from "@site/src/components/Lab";
 import LearningPath from "@site/src/components/LearningPath";
 import lucideSubset from "@site/src/components/lucide-subset.json";
 import Recall from "@site/src/components/Recall";
+import Simulator, { SimBars } from "@site/src/components/Simulator";
 import Src from "@site/src/components/Src";
+import Trace from "@site/src/components/Trace";
 import Video from "@site/src/components/Video";
 import {
   Step,
@@ -52,6 +55,7 @@ function Icon({ icon, inline, ...rest }) {
 export default {
   ...MDXComponents,
   Icon,
+  Arrange,
   Cast,
   Diagram,
   DiagramArrow,
@@ -63,7 +67,10 @@ export default {
   Lab,
   LearningPath,
   Recall,
+  Simulator,
+  SimBars,
   Src,
+  Trace,
   Video,
   Walkthrough,
   Step,
