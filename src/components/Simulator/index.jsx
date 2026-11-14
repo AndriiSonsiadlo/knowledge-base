@@ -32,7 +32,7 @@ function show(p, v) {
   return `${v}${p.unit ? ` ${p.unit}` : ""}`;
 }
 
-export default function Simulator({
+function SimulatorBody({
   title,
   caption,
   accent = "green",
@@ -104,22 +104,27 @@ export default function Simulator({
               disabled={!dirty}
               onClick={() => setValues(initial(params))}
             >
-              <Glyph name="rotate-ccw" className="kb-tr__icon" />
+              <Glyph name="rotate-ccw" className="kb-kit__icon" />
               <span>Reset</span>
             </button>
           )}
         </fieldset>
-        <div className="kb-sim__view" aria-live="polite">
-          {view}
-        </div>
+        <div className="kb-sim__view">{view}</div>
       </div>
       {caption && <div className="kb-sim__caption">{caption}</div>}
     </section>
   );
 }
 
+// Keyed on the param ids and initial values, so changed params reset the state.
+export default function Simulator(props) {
+  const key = (props.params ?? []).map((p) => `${p.id}=${p.value}`).join("&");
+  return <SimulatorBody key={key} {...props} />;
+}
+
 // Labelled horizontal bars for a Simulator view. Widths animate with CSS
 // (instantly under reduced motion). `highlight` draws a bar in the accent.
+// Labels must be unique within one SimBars (they are the React keys).
 export function SimBars({ items = [], unit = "" }) {
   return (
     <ul className="kb-sim__bars">

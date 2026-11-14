@@ -43,6 +43,8 @@ export function Glyph({ name, className = "kb-dg__icon" }) {
 
 // Staggers the pulses so they travel the diagram in reading order. Runs after
 // hydration only (inline style set on the DOM), so server and client HTML match.
+// Computed once on mount: arrows added later (hot reload, content swapped in by
+// another component) keep their old index until the Diagram remounts.
 function useFlowOrder(ref, enabled, all) {
   useEffect(() => {
     const root = ref.current;

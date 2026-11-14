@@ -65,6 +65,8 @@ export default function Trace({
   frames = [],
   speed = 1200,
 }) {
+  // Throwing before the hooks is safe: a throw ends the render, so hook order
+  // never differs between two completed renders.
   if (!frames.length) {
     throw new Error(
       `<Trace "${title || "untitled"}"> needs at least one frame`,
@@ -186,7 +188,7 @@ export default function Trace({
             disabled={i === 0}
             aria-label="Restart"
           >
-            <Glyph name="rotate-ccw" className="kb-tr__icon" />
+            <Glyph name="rotate-ccw" className="kb-kit__icon" />
           </button>
           <button
             type="button"
@@ -195,7 +197,7 @@ export default function Trace({
             disabled={i === 0}
             aria-label="Previous step"
           >
-            <Glyph name="chevron-left" className="kb-tr__icon" />
+            <Glyph name="chevron-left" className="kb-kit__icon" />
           </button>
           <button
             type="button"
@@ -206,7 +208,7 @@ export default function Trace({
             }}
             aria-pressed={playing}
           >
-            <Glyph name={playing ? "pause" : "play"} className="kb-tr__icon" />
+            <Glyph name={playing ? "pause" : "play"} className="kb-kit__icon" />
             <span>{playing ? "Pause" : atEnd ? "Replay" : "Play"}</span>
           </button>
           <button
@@ -216,7 +218,7 @@ export default function Trace({
             disabled={atEnd}
             aria-label="Next step"
           >
-            <Glyph name="chevron-right" className="kb-tr__icon" />
+            <Glyph name="chevron-right" className="kb-kit__icon" />
           </button>
           <input
             className="kb-tr__scrub"

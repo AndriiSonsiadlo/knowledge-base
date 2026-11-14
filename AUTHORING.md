@@ -250,19 +250,22 @@ Parameters (sliders or selects) drive a live view computed from them. The child 
   { id: "n", label: "Cores", min: 1, max: 64, value: 8, unit: "cores" },
   { id: "mode", label: "Show", value: "speed", options: [{ value: "speed", label: "Speedup" }, { value: "eff", label: "Efficiency" }] },
 ]}>
-  {({ p, n }) => (
-    <SimBars items={[{ label: "Speedup", value: 1 / (1 - p + p / n), max: 20, highlight: true, format: (v) => `${v.toFixed(2)}x` }]} />
-  )}
+  {({ p, n, mode }) => {
+    const speedup = 1 / (1 - p + p / n);
+    return mode === "speed"
+      ? <SimBars items={[{ label: "Speedup", value: speedup, max: 20, highlight: true, format: (v) => `${v.toFixed(2)}x` }]} />
+      : <SimBars items={[{ label: "Efficiency", value: speedup / n, max: 1, highlight: true, format: (v) => `${(v * 100).toFixed(0)}%` }]} />;
+  }}
 </Simulator>
 ```
 
 - Param fields: `id`, `label`, `value` (initial), `min`/`max`/`step`, `unit`, `format(v)`, `hint`, or `options: [{ value, label }]` for a select. A Reset button restores initial values.
-- `<SimBars items>`: `label`, `value`, `max`, `highlight`, `unit`, `format(v)`.
+- `<SimBars items>`: `label` (unique), `value`, `max`, `highlight`, `unit`, `format(v)`.
 - The model must be real: formulas from a cited source, numbers labelled as illustrative where they are. Keep the view pure (no timers, no randomness) so the server HTML matches.
 
 ### `<Arrange>`
 
-Retrieval exercise: the reader drags shuffled cards into the right order, or next to fixed labels, then presses Check. Keyboard: focus a card, Space to pick up, Arrow Up/Down to move, Space to drop.
+Retrieval exercise: the reader drags shuffled cards into the right order, or next to fixed labels, then presses Check. Keyboard: focus a card, Space to pick up, Arrow Up/Down to move, Space to drop, Escape to cancel (the card returns to where it was picked up).
 
 ```mdx
 <Arrange title="Order the TCP/IP layers, top to bottom" items={["Application", "Transport", "Internet", "Link"]} />
