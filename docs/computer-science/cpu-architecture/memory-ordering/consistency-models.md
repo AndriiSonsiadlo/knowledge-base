@@ -148,7 +148,7 @@ compiles to.
 
 ## Recall
 
-<Arrange title="Match each litmus outcome to where it can occur" slots={["SB: r1 = 0, r2 = 0", "MP: flag seen, stale data", "LB: both loads see the later stores"]} items={["Allowed on TSO and AArch64", "Forbidden on TSO; allowed on AArch64 (stores or loads reordered)", "Forbidden on TSO; allowed by the AArch64 architecture (load reordered after a later store)"]} />
+<Arrange title="Match each litmus outcome to where it can occur" slots={["SB, plain accesses: r1 = 0, r2 = 0", "MP, plain accesses: flag seen, stale data", "MP with store-release flag and load-acquire flag: flag seen, stale data"]} items={["Allowed on TSO and on AArch64", "Forbidden on TSO, allowed on AArch64", "Forbidden on TSO and on AArch64"]} />
 
 <Recall
   invariant="x86-TSO keeps every order except store-then-load. AArch64 keeps none by default; dependencies, barriers and acquire/release add order back."
