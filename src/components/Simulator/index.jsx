@@ -38,7 +38,8 @@ function show(p, v) {
       .toString(16)
       .toUpperCase()
       .padStart(Math.ceil(p.width / 4), "0")}`;
-  if (p.kind === "text" && !p.format) return `${[...v].length} chars`;
+  if (p.kind === "text" && !p.format)
+    return `${[...v].length} code point${[...v].length === 1 ? "" : "s"}`;
   if (p.options) return p.options.find((o) => o.value === v)?.label ?? v;
   if (p.format) return p.format(v);
   return `${v}${p.unit ? ` ${p.unit}` : ""}`;
@@ -68,16 +69,22 @@ function SimulatorBody({
             const v = values[p.id];
             return (
               <div key={p.id} className="kb-sim__param">
-                <label htmlFor={id} className="kb-sim__label">
-                  <span>{p.label}</span>
-                  <output htmlFor={id} className="kb-sim__value">
-                    {show(p, v)}
-                  </output>
-                </label>
+                {p.kind === "bits" ? (
+                  <div className="kb-sim__label">
+                    <span id={`${id}-label`}>{p.label}</span>
+                    <output className="kb-sim__value">{show(p, v)}</output>
+                  </div>
+                ) : (
+                  <label htmlFor={id} className="kb-sim__label">
+                    <span>{p.label}</span>
+                    <output htmlFor={id} className="kb-sim__value">
+                      {show(p, v)}
+                    </output>
+                  </label>
+                )}
                 {p.kind === "bits" ? (
                   <BitToggles
                     id={id}
-                    label={p.label}
                     width={p.width}
                     fields={p.fields}
                     value={v}
@@ -199,8 +206,10 @@ function bitAt(value, i) {
 
 // Bit row with one toggle button per bit. The row is a toolbar: Tab reaches it,
 // Left/Right move between bits, Space/Enter flips one.
-function BitToggles({ id, label, width = 8, fields, value, onChange }) {
+function BitToggles({ id, width = 8, fields, value, onChange }) {
   const refs = useRef([]);
+  // Roving tab stop: the last bit focused keeps the row's single Tab stop.
+  const [focused, setFocused] = useState(width - 1);
   const flip = (i) => {
     const on = bitAt(value, i);
     onChange(on ? value - 2 ** i : value + 2 ** i);
@@ -213,6 +222,7 @@ function BitToggles({ id, label, width = 8, fields, value, onChange }) {
     if (e.key === "End") to = 0;
     if (to === null) return;
     e.preventDefault();
+    setFocused(to);
     refs.current[to]?.focus();
   };
   let hi = width;
@@ -220,9 +230,13 @@ function BitToggles({ id, label, width = 8, fields, value, onChange }) {
     <div
       id={id}
       role="toolbar"
-      aria-label={`${label}: bits, most significant first`}
+      aria-labelledby={`${id}-label`}
+      aria-describedby={`${id}-desc`}
       className="kb-sim__bitrow"
     >
+      <span id={`${id}-desc`} hidden>
+        Bits, most significant first. Arrow keys move, Space flips.
+      </span>
       {groupsOf(width, fields).map((g, gi) => {
         const top = hi;
         hi -= g.bits;
@@ -246,7 +260,8 @@ function BitToggles({ id, label, width = 8, fields, value, onChange }) {
                     className={`kb-sim__bit${on ? " is-on" : ""}`}
                     aria-pressed={on === 1}
                     aria-label={`bit ${i}${g.label ? ` (${g.label})` : ""}`}
-                    tabIndex={i === width - 1 ? 0 : -1}
+                    tabIndex={i === focused ? 0 : -1}
+                    onFocus={() => setFocused(i)}
                     onClick={() => flip(i)}
                     onKeyDown={(e) => onKey(e, i)}
                   >
