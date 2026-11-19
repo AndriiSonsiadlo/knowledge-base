@@ -1,176 +1,235 @@
 ---
 id: atomic-operations-in-hardware
-title: "Atomic Operations in Hardware"
-sidebar_label: "Hardware atomics"
+title: Atomic Operations in Hardware
+sidebar_label: Atomic Operations
 sidebar_position: 10
-tags: [computer-science, cpu-architecture, concurrency]
-draft: false
+tags: [computer-science, cpu-architecture, concurrency, atomics, cas, ll-sc]
 ---
 
 # Atomic Operations in Hardware
 
-Compare-and-swap, load-linked/store-conditional, and what an atomic instruction costs in cache-line ownership.
+`counter++` looks like one operation. To the CPU it is three: load the value, add one, store it back.
+Between any two of those steps another core can do the same three steps on the same memory, and one
+of the increments is lost. Locks, reference counts, and every lock-free data structure need a way to
+make a read-modify-write **atomic**: no other core can observe or interfere with the state between
+the read and the write. This page shows how hardware provides that, with one instruction on x86 and
+a retry loop on classic Arm, and why the cost is paid in cache-line ownership rather than in the
+instruction itself.
 
-The problem, in one sentence: a read-modify-write — read a counter, add one, write it back — is
-three separate operations, and between any two of them another core is free to act on the same
-memory. An **atomic instruction** is the hardware's promise that no other core can observe the
-state in between: the read, the modify, and the write happen as one indivisible unit as far as
-every other observer is concerned. The whole cost of that promise, as you'll see below, is paid in
-cache-line ownership, not in extra ALU work.
+**Prerequisites:** [Cache Coherence and MESI](../memory-hierarchy/cache-coherence-and-mesi.md)
+(cache lines, exclusive ownership), [Why Memory Reordering Happens](./memory-ordering/why-reordering-happens.md).
 
-## What "atomic" actually means here
+## The lost update
 
-Three properties get conflated constantly, and keeping them separate is the single most useful
-thing this page can do:
+<Simulator title="Two cores increment the same counter" accent="green" caption="Each core runs load, add, store on a counter that starts at 0. Choose how their steps interleave." params={[
+  { id: "s", label: "Interleaving", value: "bad", options: [
+    { value: "seq", label: "Core 0 finishes, then Core 1" },
+    { value: "bad", label: "Both load before either stores" },
+    { value: "late", label: "Core 1 loads after Core 0 adds, before it stores" },
+    { value: "atomic", label: "Both use an atomic fetch-add" },
+  ] },
+]}>
+  {({ s }) => {
+    const plans = {
+      seq: [["0", "load 0"], ["0", "add: 1"], ["0", "store 1"], ["1", "load 1"], ["1", "add: 2"], ["1", "store 2"]],
+      bad: [["0", "load 0"], ["1", "load 0"], ["0", "add: 1"], ["1", "add: 1"], ["0", "store 1"], ["1", "store 1"]],
+      late: [["0", "load 0"], ["0", "add: 1"], ["1", "load 0"], ["0", "store 1"], ["1", "add: 1"], ["1", "store 1"]],
+      atomic: [["0", "lock xadd: 0 to 1, line held exclusive"], ["1", "lock xadd: waits for the line, then 1 to 2"]],
+    };
+    const steps = plans[s];
+    const final = s === "seq" || s === "atomic" ? 2 : 1;
+    return (
+      <div>
+        <ol style={{ margin: "0 0 0.75rem", paddingLeft: "1.25rem", fontSize: "0.9rem" }}>
+          {steps.map(([c, t], i) => <li key={i}><strong>Core {c}</strong>: <code>{t}</code></li>)}
+        </ol>
+        <SimBars items={[{ label: "Final counter", value: final, max: 2, highlight: final !== 2, format: (v) => `${v} (expected 2)` }]} />
+      </div>
+    );
+  }}
+</Simulator>
 
-- **Atomicity** — indivisibility with respect to *other observers*. No other core can see a
-  partially-completed read-modify-write.
-- **Interruptibility** — atomicity says nothing about interrupts on the *executing* core. An
-  atomic instruction can still be interrupted after it completes (it already committed) — the
-  guarantee is about other cores' view of memory, not about this core's control flow.
-- **Ordering** — atomicity says nothing about *when* the effect becomes visible relative to
-  other, unrelated memory operations around it. An atomic operation can be atomic and still be
-  reordered with a neighboring plain load or store, unless it also carries ordering semantics (see
-  below).
+The program below runs the same race for real. The `volatile` keeps the compiler from merging the
+loop into one addition, so each iteration really does load, add and store.
 
-Conflating atomicity with ordering is the most common misunderstanding of this material: "it's
-atomic" answers "can another core see it half-done," not "will other cores see it at the right
-time relative to everything else I did."
+```c title="cnt.c"
+/* Two threads each increment a shared counter 1,000,000 times. Build: gcc -O1 -pthread cnt.c */
+#include <pthread.h>
+#include <stdatomic.h>
+#include <stdio.h>
 
-## Two families: CAS and LL/SC
+#define N 1000000
+static volatile long plain;      /* volatile: forces a real load and store each time */
+static atomic_long counted;
 
-Two different hardware designs deliver the same atomic read-modify-write guarantee.
+static void *work(void *arg) {
+    (void)arg;
+    for (int i = 0; i < N; ++i) {
+        plain = plain + 1;                      /* load, add, store: three steps */
+        atomic_fetch_add(&counted, 1);          /* one indivisible read-modify-write */
+    }
+    return NULL;
+}
 
-x86-64 offers **compare-and-swap** as a single instruction: `LOCK CMPXCHG` reads a location,
-compares it against an expected value, and — if they match — writes a new value, all as one
-indivisible unit. If they don't match, the instruction reports failure and the caller decides what
-to do next (usually: reread and retry).
-
-arm64 (and RISC-V, and older POWER) instead offers **load-linked/store-conditional (LL/SC)**: a
-load-linked (`LDXR`) reads a value and arms an *exclusive monitor* on that address; a matching
-store-conditional (`STXR`) writes only if the monitor is still armed — i.e., nothing else touched
-that line since the load-linked. If something did, the store-conditional fails and reports so, and
-software loops back to the load-linked.
-
-| | x86-64 CAS (`LOCK CMPXCHG`) | arm64 LL/SC (`LDXR`/`STXR`) |
-|---|---|---|
-| How failure is reported | Instruction returns/flags the current value; caller compares | `STXR` returns a status code (0 = succeeded) |
-| Spurious failure possible | No — fails only on a genuine value mismatch | **Yes** — an `STXR` can fail even with no real conflict (e.g., an intervening exception, or a cache-line eviction) |
-| Loop required | Only if the compare fails (a real conflict) | Always structured as a loop, because of spurious failure |
-| ABA problem | CAS compares by *value* — a value that returned to its original state after an intervening change looks identical, so ABA still applies | Not vulnerable in the same way — the exclusive monitor is invalidated by *any* write to the line, even one that restores the original value, so a spurious `STXR` failure actually catches some ABA-shaped cases that CAS would miss |
-
-## The `LOCK` prefix, and what it costs
-
-A common misconception is that `LOCK`-prefixed instructions lock the entire memory bus. On modern
-x86-64, that is not the general case: the core instead acquires the target cache line in the
-*exclusive* coherence state and holds it for the duration of the read-modify-write, using the same
-coherence protocol that already keeps caches consistent. The cost of a locked instruction is
-therefore a **coherence transaction** — asking for, and holding, exclusive ownership of one line —
-and it scales with how many other cores currently want that same line, not with anything about the
-instruction's own execution time.
-
-The exception is a **split lock**: an atomic operation whose operand straddles two cache lines.
-Because the coherence protocol has no way to atomically own two lines at once, the processor falls
-back to an actual bus lock for the duration — and that costs orders of magnitude more than the
-ordinary single-line case, and stalls every other core's memory traffic while it holds the bus.
-Naturally-aligned atomics never split a line; the split-lock case is specifically what happens when
-an atomic's address is not aligned to its own size.
-
-## Contention is a cache-line problem, not an instruction problem
-
-The number that actually decides a locking design is not "how expensive is `LOCK CMPXCHG`" in the
-abstract — it's *how many cores want this line right now*. As orders of magnitude, not
-measurements:
-
-- An atomic on a line the core already owns exclusively: roughly the cost of an ordinary ALU
-  operation, tens of cycles at most.
-- A contended atomic, line bouncing between cores on the same socket: on the order of tens to
-  low hundreds of cycles.
-- A contended atomic bouncing across sockets: hundreds of cycles — a cross-socket coherence
-  transaction is far more expensive than an on-socket one.
-
-This is the entire reason a single global counter or a single global spinlock scales badly: every
-increment forces the cache line to change owner, and the cost is the ownership transfer, not the
-increment itself.
-
-```mermaid
-sequenceDiagram
-    participant C0 as Core 0
-    participant Line as Cache line (shared counter)
-    participant C1 as Core 1
-
-    C0->>Line: LOCK XADD — request line exclusive
-    Line-->>C1: invalidate Core 1's cached copy
-    C0->>Line: read-modify-write completes
-    C1->>Line: LOCK XADD — request line exclusive
-    Line-->>C0: invalidate Core 0's cached copy
-    C1->>Line: read-modify-write completes
+int main(void) {
+    pthread_t a, b;
+    pthread_create(&a, NULL, work, NULL);
+    pthread_create(&b, NULL, work, NULL);
+    pthread_join(a, NULL);
+    pthread_join(b, NULL);
+    printf("plain:  %ld (expected %d)\n", plain, 2 * N);
+    printf("atomic: %ld\n", atomic_load(&counted));
+    return 0;
+}
 ```
 
-*One shared counter, two cores: the cost is the cache line changing owner, not the instruction.*
+```text
+plain:  1521518 (expected 2000000)
+atomic: 2000000
+```
 
-## The instruction family
+(One run, GCC 15.2 `-O1`, Intel Core i5-12600KF. The plain count differs every run; the atomic count
+never does.)
 
-| Operation | What it does | Returns old value? |
-|---|---|---|
-| Exchange (`XCHG`) | Unconditionally swaps a new value in | Yes |
-| Fetch-and-add (`XADD`) | Adds a value, stores the sum | Yes (the pre-add value) |
-| Compare-and-swap (`CMPXCHG`) | Writes only if current value matches an expected value | Yes (the value actually observed — tells you whether it matched) |
-| Test-and-set | Sets a bit/flag, reports whether it was already set | Effectively yes — the prior bit state |
-| Double-width CAS (`CMPXCHG16B` / `CMPXCHG8B`) | Compares-and-swaps two adjacent machine words atomically | Yes |
+## Atomic is not the same as ordered
 
-Whether an operation reports the old value matters more than it looks: an API built on
-fetch-and-add can compute "how many were here before me," which is exactly what a reference count
-or a ticket lock needs, while a plain increment-only primitive cannot answer that question at all.
-This distinction propagates directly into the software atomics API built on top of these
-instructions.
+Three properties are easy to conflate:
 
-## Atomics carry ordering only if you ask
+- **Atomicity**: no other core can see the read-modify-write half done.
+- **Ordering**: when the operation becomes visible relative to *other* loads and stores. An atomic
+  can be relaxed (atomic, no ordering) or carry acquire, release, or full ordering; see
+  [Fences and Acquire/Release](./memory-ordering/fences-and-acquire-release.md).
+- **Interrupts on this core**: irrelevant. The instruction either completed or did not.
 
-Most architectures expose several ordering variants of the *same* logical operation: relaxed (no
-ordering guarantee beyond atomicity itself), acquire, release, and sequentially consistent. This is
-where atomicity and ordering — kept separate above — meet back up: you choose how much ordering an
-atomic buys you, and a relaxed atomic buys none at all beyond "nobody sees it half-done."
+## How x86 does it: one locked instruction
 
-x86-64 is the outlier: its `LOCK`-prefixed instructions are unconditionally **full memory
-barriers** — no locked instruction is reordered with any load or store around it, and all locked
-instructions are themselves totally ordered across every core. That's *why* x86-only code so
-often gets away with never thinking about ordering variants at all: on x86-64 there effectively
-is only one variant, the strongest one, and you get it whether you asked for it or not. Ported to
-an architecture with genuinely relaxed atomics, the same code needs to say what it meant.
+x86-64 has read-modify-write instructions on memory (`add`, `xadd`, `cmpxchg`, `xchg`). The `lock`
+prefix makes them atomic (`xchg` with memory is locked implicitly). Intel SDM Vol. 3A ("Locked
+Atomic Operations") describes how: for a cacheable, aligned operand, the processor does not lock the
+bus but locks the **cache line**. It obtains the line in exclusive state through the normal
+coherence protocol and holds it until the write is done; any other core asking for the line waits.
 
-## ABA, briefly
+The exception is a **split lock**: an operand that straddles two cache lines. Coherence cannot own
+two lines as one, so the processor falls back to asserting a bus lock, which stalls memory traffic
+for every core. Naturally aligned atomics never split.
 
-Compare-and-swap checks a *value*, not a *history*. A location can be `A`, change to `B`, and
-change back to `A` — and a CAS that only compares against `A` cannot tell that anything happened
-in between, even though whatever `A` represented (a freed-and-reused node, say) may now mean
-something entirely different. This is the **ABA problem**, and it is the standard failure mode of
-naive lock-free stacks and queues built directly on CAS.
+## How Arm does it: load-exclusive and store-exclusive
 
-The two standard mitigations: attach a **tag counter** to the value (compare on `{value, counter}`
-as a double-width CAS, so a counter that only ever increases makes the third state distinguishable
-from the first), or **defer reclamation** so that a value can never actually be reused while
-another thread might still be mid-CAS against it. The second is the harder and more general
-answer, and it's the one the kernel leans on — hand-off to the RCU material in the Linux section
-for how.
+Classic AArch64 (Armv8.0) has no read-modify-write on memory. It offers a pair instead:
 
-## Where this goes next
+1. `LDXR` loads the value and sets the core's **exclusive monitor** on that address.
+2. The core computes the new value in registers.
+3. `STXR` stores only if the monitor is still set, and writes a status: 0 for success, 1 for failure.
+   Any write by another core to the location clears the monitor. So can other events (an exception,
+   an eviction), so `STXR` may fail with no real conflict.
+4. On failure, loop back to step 1.
 
-- [Cache Coherence and MESI](../memory-hierarchy/cache-coherence-and-mesi.md) — the protocol the
-  cache-line ping-pong above actually runs on.
-- [Memory Ordering and Consistency](./memory-ordering-and-consistency.md) — the ordering half of
-  this story.
-- [`../../linux/09-concurrency-and-locking/atomics-and-refcounts.md`](../../linux/09-concurrency-and-locking/atomics-and-refcounts.md) —
-  how Linux builds its atomic API and reference counts on top of these instructions.
+This scheme is called **load-linked/store-conditional (LL/SC)**; RISC-V's `lr`/`sc` are the same idea.
+Armv8.1 added the **LSE** (Large System Extensions) single-instruction atomics, `LDADD`, `CAS` and
+friends, which behave like x86's locked instructions and scale better under contention.
+
+## Worked example: one fetch-add, three ways
+
+`atomic_fetch_add_explicit(p, 1, memory_order_relaxed)`, compiled by Clang 21 at `-O2`:
+
+<Tabs groupId="atomics-isa">
+<TabItem value="x86" label="x86-64">
+
+```text
+add:    movl   $1, %eax
+        lock xaddq %rax, (%rdi)     # one instruction; returns the old value in rax
+        retq
+```
+
+</TabItem>
+<TabItem value="v80" label="AArch64 v8.0 (LL/SC)">
+
+```text
+add:    mov    x8, x0
+.retry: ldxr   x0, [x8]             # load, arm the exclusive monitor
+        add    x9, x0, #1
+        stxr   w10, x9, [x8]        # store if still exclusive; w10 = 0 on success
+        cbnz   w10, .retry          # someone interfered (or spurious): try again
+        ret
+```
+
+</TabItem>
+<TabItem value="lse" label="AArch64 v8.1 (LSE)">
+
+```text
+add:    mov    w8, #1
+        ldadd  x8, x0, [x0]         # single atomic add; old value in x0
+        ret
+```
+
+</TabItem>
+</Tabs>
+
+## Compare-and-swap and the instruction menu
+
+| Operation | Effect | x86-64 | AArch64 (LSE) |
+|---|---|---|---|
+| Exchange | Write new value, return old | `xchg` | `SWP` |
+| Fetch-and-add | Add, return old | `lock xadd` | `LDADD` |
+| Compare-and-swap (CAS) | If value == expected, write new; return what was there | `lock cmpxchg` | `CAS` |
+| Double-width CAS | CAS on two adjacent words | `lock cmpxchg16b` | `CASP` |
+
+CAS is the general tool: any read-modify-write can be written as "read, compute, CAS, retry if
+someone changed it". Herlihy (1991) proved CAS (and LL/SC) can implement any wait-free object for any
+number of threads, while test-and-set and fetch-and-add cannot.
+
+**ABA.** CAS compares values, not history. If a location goes A → B → A between your read and your
+CAS, the CAS succeeds though the world changed (for example, a freed node was reused at the same
+address). Fixes: pair the value with a version counter and use double-width CAS, or defer freeing
+memory until no thread can still hold the old value (the approach of RCU and hazard pointers).
+
+## Contention is a cache-line problem
+
+The instruction is cheap when its core already owns the line exclusively. When several cores update
+the same line, each operation must first pull the line away from the previous owner, invalidating its
+copy. The cost is that ownership transfer, and it grows with how many cores want the line and how
+far apart they are (same socket or across sockets).
+
+<Diagram flow title="One shared counter, two cores" accent="green" caption="The line bounces. Every increment pays a coherence transfer, so a single global counter does not scale with core count.">
+  <DiagramNode icon="cpu" title="Core 0: lock xadd">Requests the line exclusive; Core 1's copy is invalidated.</DiagramNode>
+  <DiagramArrow label="line moves" />
+  <DiagramNode icon="layers" title="Cache line with the counter" accent>Exactly one owner at a time.</DiagramNode>
+  <DiagramArrow label="line moves back" />
+  <DiagramNode icon="cpu" title="Core 1: lock xadd">Requests it exclusive; Core 0's copy is invalidated.</DiagramNode>
+</Diagram>
+
+The fix is structural: give each core its own counter on its own line and sum them when needed
+(per-CPU counters), so the common case touches only a line the core already owns.
+
+## Misconceptions
+
+- **"`lock` locks the whole memory bus."** Only for split locks or uncacheable memory. Normally it
+  holds one cache line.
+- **"Atomic means correctly ordered."** A relaxed atomic is atomic and unordered. Ordering is a
+  separate choice.
+- **"`volatile` makes `x++` atomic."** It forces a real load and store; it does not make them one
+  indivisible step. The program above uses `volatile` and still loses updates.
+- **"An STXR failure means another core wrote the value."** It may be spurious; LL/SC code always loops.
+
+## Recall
+
+<Arrange title="Order the LL/SC increment" items={["LDXR: load and arm the exclusive monitor", "Add one in a register", "STXR: store only if still exclusive", "Check the status register", "Loop back to LDXR if it failed"]} />
+
+<Recall
+  invariant="An atomic read-modify-write holds the cache line exclusively (x86 lock, Arm LSE) or retries until no one interfered (LL/SC). No other core sees the middle."
+  costs={[["Atomic on a line this core owns", "cheap"], ["Contended atomic", "a coherence transfer per operation"], ["Split lock", "bus lock: stalls every core"]]}
+  reachFor="Implementing counters, reference counts, and locks; explaining why a global counter scales badly."
+  trap="Reaching for an atomic counter shared by all cores in a hot path. Correct, but every update bounces one cache line." />
 
 ## References
 
-- Intel SDM Vol. 3A, ch. 8.1 "Locked Atomic Operations" — the authority on what `LOCK` guarantees
-  and on which instructions are implicitly locked.
-- Arm Architecture Reference Manual, "Synchronization and semaphores" — `LDXR`/`STXR` and the
-  exclusive monitor, i.e. what a store-conditional actually checks.
-- Herlihy, *"Wait-Free Synchronization"*, TOPLAS 1991 — why compare-and-swap is universal and
-  test-and-set is not; the theory behind the instruction menu.
-- Paul McKenney, *Is Parallel Programming Hard, And, If So, What Can You Do About It?*, ch. 3 —
-  [`https://mirrors.edge.kernel.org/pub/linux/kernel/people/paulmck/perfbook/perfbook.html`](https://mirrors.edge.kernel.org/pub/linux/kernel/people/paulmck/perfbook/perfbook.html).
-  Free, and the best available account of what these operations cost on real hardware.
+- Intel SDM Vol. 3A, chapter "Multiple-Processor Management", section "Locked Atomic Operations": cache locking, split locks, implicitly locked instructions.
+- Arm Architecture Reference Manual for A-profile: exclusive monitors (`LDXR`/`STXR`), and the LSE atomic instructions (`LDADD`, `CAS`, `SWP`).
+- M. Herlihy, "Wait-Free Synchronization", *ACM TOPLAS* 13(1), 1991.
+- P. McKenney, [*Is Parallel Programming Hard, And, If So, What Can You Do About It?*](https://mirrors.edge.kernel.org/pub/linux/kernel/people/paulmck/perfbook/perfbook.html), chapters 3 and 5 (hardware costs, counting).
+- Listings: Clang 21.1.8 `-O2` for `x86_64`, `aarch64 -march=armv8-a -mno-outline-atomics`, and `-march=armv8.1-a`.
+
+## Related Pages
+
+- [Atomics and Refcounts in Linux](../../linux/09-concurrency-and-locking/atomics-and-refcounts.md): the kernel's atomic API built on these instructions.
+- [Atomics and Fences in C++](../../programming/cpp/11-concurrency-and-memory-model/02-atomics-and-fences.md): the language interface.
