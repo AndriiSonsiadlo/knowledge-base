@@ -38,8 +38,8 @@ validation bugs that follow from it.
         alt="The 7-bit ASCII table, listing control characters in the first two columns and printable characters — digits, uppercase letters, lowercase letters and punctuation — in the remaining columns"
         caption="7-bit ASCII. Digits start at 0x30, uppercase at 0x41, lowercase at 0x61: upper and lower case differ only in bit 5 (0x20)." />
 
-Bytes have 8 bits, so 128 values were left over, and dozens of incompatible "code pages"
-(Latin-1, Windows-1251, Shift JIS and others) gave them different meanings. The same byte 0xE9 was
+Bytes have 8 bits, so 128 values were left over, and dozens of incompatible code pages and multi-byte
+encodings (Latin-1, Windows-1251, Shift JIS and others) gave them different meanings. The same byte 0xE9 was
 `é` in Latin-1 and `й` in Windows-1251. Unicode replaced them with one code space, U+0000 to
 U+10FFFF (1,114,112 code points), shared by every script. Its first 256 code points are Latin-1,
 and its first 128 are ASCII.
@@ -125,7 +125,7 @@ continuation marker) are labelled separately and the payload bits are ringed. Th
           const bs = utf8(cp);
           return (
             <div key={`${k}-${cp}`} style={{ marginBottom: "0.7rem" }}>
-              <p className="kb-sim__note"><strong>{String.fromCodePoint(cp)}</strong> U+{hex(cp, 4)}: {bs.length} byte{bs.length > 1 ? "s" : ""}, {bs.map((b) => hex(b, 2)).join(" ")}</p>
+              <p className="kb-sim__note"><strong>{String.fromCodePoint(cp)}</strong> U+{hex(cp, 4)}: {bs.length} byte{bs.length > 1 ? "s" : ""}, {bs.map((b) => hex(b, 2)).join(" ")}{cp >= 0xd800 && cp <= 0xdfff ? " (lone surrogate: not encodable; a decoder of these bytes emits U+FFFD)" : ""}</p>
               {bs.map((b, i) => {
                 const tpl = i === 0 ? LEAD[bs.length][0] : 2;
                 const payload = Array.from({ length: 8 - tpl }, (_, j) => j);
@@ -156,7 +156,8 @@ continuation marker) are labelled separately and the payload bits are ringed. Th
 - **Byte order sorts like code points.** Comparing UTF-8 strings byte by byte gives code point
   order, so `strcmp` and `memcmp` still sort consistently.
 - **No byte order.** The code unit is one byte, so there is no big- versus little-endian question.
-  UTF-16 and UTF-32 need one, and a **byte order mark** (U+FEFF at the start) to announce it.
+  UTF-16 and UTF-32 need one: either a labelled form (UTF-16LE, UTF-16BE) or a **byte order mark**
+  (U+FEFF at the start) that announces it.
 
 ## Decoding and validation
 
