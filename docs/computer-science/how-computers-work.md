@@ -69,10 +69,12 @@ in 2010 still runs on a 2026 x86-64 processor whose internals share almost nothi
   <DiagramNode icon="braces" title="Source code">What you write: C, Python, Rust.</DiagramNode>
   <DiagramArrow label="compiler" />
   <DiagramNode icon="terminal" title="Instruction set architecture (ISA)" accent>The machine language: registers, instructions, memory model. x86-64, Arm64, RISC-V.</DiagramNode>
-  <DiagramArrow label="decoder and control" />
+  <DiagramArrow label="assembler" />
+  <DiagramNode icon="binary" title="Machine code">The same instructions as bytes in memory, next to the data.</DiagramNode>
+  <DiagramArrow label="fetch and decode" />
   <DiagramNode icon="cpu" title="Microarchitecture">One chip's design: pipelines, caches, branch predictors.</DiagramNode>
   <DiagramArrow label="logic synthesis" />
-  <DiagramNode icon="binary" title="Digital logic">Gates, adders, registers, multiplexers.</DiagramNode>
+  <DiagramNode icon="layers" title="Digital logic">Gates, adders, registers, multiplexers.</DiagramNode>
   <DiagramArrow label="fabrication" />
   <DiagramNode icon="zap" title="Physical devices">Transistors, wires, DRAM cells, flash cells.</DiagramNode>
 </Diagram>
@@ -81,7 +83,7 @@ The operating system is not a row in this picture because it is not between your
 CPU. It is ordinary machine code, running with extra privilege, that the hardware calls into when
 your program asks for something it may not do itself (read a file, map memory) or when something
 happens that your program did not ask for (a timer interrupt, a page fault). The
-[Operating Systems](/knowledge-base/docs/computer-science/operating-systems) folder covers it.
+[Operating Systems](./operating-systems/) folder covers it.
 
 ### Walk one addition down the stack
 
@@ -139,18 +141,18 @@ PC will point, the CPU runs them, which is why modern systems mark data pages no
 
 The trace below runs a four-instruction program on an imaginary machine with one register, the
 accumulator `ACC`. It is a teaching model, not a real ISA, but the loop is the real one. Cells 0 to
-3 hold instructions, cells 4 to 6 hold data, and nothing in memory says which is which: only the PC
+3 hold instructions, cells 4 and 5 hold data, and nothing in memory says which is which: only the PC
 decides.
 
 <Trace title="Fetch, decode, execute on a toy machine" accent="blue" speed={1600} frames={[
-  { cells: ["LOAD 4", "ADD 5", "STORE 6", "HALT", "20", "22", "0"], marks: { 0: "PC" }, vars: { PC: 0, ACC: 0 }, note: "Memory holds the program in cells 0-3 and the data in cells 4-6. The PC starts at 0." },
-  { active: [0], marks: { 0: "PC" }, vars: { PC: 0, ACC: 0 }, note: "Fetch cell 0 and decode it: LOAD 4 means copy memory cell 4 into ACC." },
+  { cells: ["LD 4", "AD 5", "ST 5", "HLT", "20", "22"], marks: { 0: "PC" }, vars: { PC: 0, ACC: 0 }, note: "Memory holds the program in cells 0-3 and the data in cells 4 and 5. The PC starts at 0." },
+  { active: [0], marks: { 0: "PC" }, vars: { PC: 0, ACC: 0 }, note: "Fetch cell 0 and decode it: LD 4 (load) means copy memory cell 4 into ACC." },
   { active: [4], marks: { 4: "read" }, vars: { PC: 1, ACC: 20 }, note: "Execute: ACC = mem[4] = 20. The PC moves to the next instruction, 1." },
-  { active: [1], marks: { 1: "PC" }, vars: { PC: 1, ACC: 20 }, note: "Fetch and decode cell 1: ADD 5 means ACC = ACC + mem[5]." },
+  { active: [1], marks: { 1: "PC" }, vars: { PC: 1, ACC: 20 }, note: "Fetch and decode cell 1: AD 5 (add) means ACC = ACC + mem[5]." },
   { active: [5], marks: { 5: "read" }, vars: { PC: 2, ACC: 42 }, note: "Execute: ACC = 20 + 22 = 42. PC = 2." },
-  { active: [2], marks: { 2: "PC" }, vars: { PC: 2, ACC: 42 }, note: "Fetch and decode cell 2: STORE 6 means mem[6] = ACC." },
-  { cells: ["LOAD 4", "ADD 5", "STORE 6", "HALT", "20", "22", "42"], active: [6], marks: { 6: "write" }, vars: { PC: 3, ACC: 42 }, note: "Execute: cell 6 now holds 42. PC = 3." },
-  { active: [3], marks: { 3: "PC" }, done: [6], vars: { PC: 3, ACC: 42 }, note: "Fetch HALT and stop. If the PC had pointed at cell 4, the machine would have tried to decode the number 20 as an instruction." },
+  { active: [2], marks: { 2: "PC" }, vars: { PC: 2, ACC: 42 }, note: "Fetch and decode cell 2: ST 5 (store) means mem[5] = ACC, overwriting the 22." },
+  { cells: ["LD 4", "AD 5", "ST 5", "HLT", "20", "42"], active: [5], marks: { 5: "write" }, vars: { PC: 3, ACC: 42 }, note: "Execute: cell 5 now holds 42. PC = 3." },
+  { active: [3], marks: { 3: "PC" }, done: [5], vars: { PC: 3, ACC: 42 }, note: "Fetch HLT (halt) and stop. If the PC had pointed at cell 4, the machine would have tried to decode the number 20 as an instruction." },
 ]} />
 
 Real CPUs run this same loop with many instructions in flight at once; the
@@ -187,7 +189,7 @@ address space to software.
 
 ## Check yourself
 
-<Arrange title="Order the layers, top to bottom" items={["Source code", "Instruction set architecture", "Microarchitecture", "Digital logic", "Physical devices"]} />
+<Arrange title="Order the layers, top to bottom" items={["Source code", "Instruction set architecture", "Machine code", "Microarchitecture", "Digital logic", "Physical devices"]} />
 
 <Arrange title="Match each tool or event to the layer boundary it works at" slots={["Compiler", "Assembler", "Chip designer", "Page fault handler"]} items={["Source code to ISA instructions", "Instructions to bytes", "ISA to microarchitecture", "OS code entered on a hardware event"]} accent="violet" />
 
@@ -207,6 +209,6 @@ address space to software.
 
 ## Related Pages
 
-- [Data Representation](/knowledge-base/docs/computer-science/data-representation) — what the bits in memory mean: integers, floats, text. Start here next.
+- [Data Representation](./data-representation/) — what the bits in memory mean: integers, floats, text. Start here next.
 - [Instruction Set Architecture](./cpu-architecture/instruction-set-architecture.md) — the contract layer in detail.
 - [Registers and Instructions](./assembly/registers-and-instructions.md) — reading the assembly layer.
