@@ -10,7 +10,7 @@ export const PATTERNS = {
   set: { expr: "x | (1u << i)", mask: (i) => 1 << i, op: (x, m) => x | m, why: "OR with 1 forces bit i on; OR with 0 leaves the others." },
   clear: { expr: "x & ~(1u << i)", mask: (i) => ~(1 << i) & 255, op: (x, m) => x & m, why: "AND with 0 forces bit i off; AND with 1 leaves the others." },
   toggle: { expr: "x ^ (1u << i)", mask: (i) => 1 << i, op: (x, m) => x ^ m, why: "XOR with 1 flips bit i; XOR with 0 leaves the others." },
-  test: { expr: "(x >> i) & 1u", mask: (i) => 1 << i, op: (x, m) => x & m, why: "AND keeps only bit i: the result is non-zero exactly when bit i was set." },
+  test: { expr: "x & (1u << i)", mask: (i) => 1 << i, op: (x, m) => x & m, why: "AND keeps only bit i: the result is non-zero exactly when bit i was set." },
   dropLow: { expr: "x & (x - 1)", mask: (_, x) => (x - 1) & 255, op: (x, m) => x & m, why: "x - 1 turns the lowest 1 into 0 and the 0s below it into 1s; AND keeps the bits above." },
   isoLow: { expr: "x & -x", mask: (_, x) => -x & 255, op: (x, m) => x & m, why: "-x = ~x + 1 agrees with x only at the lowest 1; AND keeps just that bit." },
 };
@@ -50,7 +50,8 @@ subtraction propagates through trailing zeros:
 
 - `x & (x - 1)` **clears** the lowest set bit. If it gives 0, `x` had at most one set bit, so
   `x != 0 && (x & (x - 1)) == 0` tests for a power of two.
-- `x & -x` **isolates** the lowest set bit (keeps it, clears all others). Fenwick trees use it to
+- `x & -x` **isolates** the lowest set bit (keeps it, clears all others). Use it on unsigned
+  types: for a signed `int`, `-INT_MIN` overflows, which is undefined. Fenwick trees use it to
   step between ranges.
 
 Pick a pattern, set `x` and `i`, and watch which bits change.
@@ -171,7 +172,8 @@ header flags are stored this way. When the set is larger than a word, `std::bits
   They are easy to swap, and both give a plausible-looking number.
 - **Shift count out of range.** `1u << i` with `i >= 32` (for a 32-bit type) is undefined
   behavior. The hand-written rotate above hits this for `n = 0`; `std::rotl` does not.
-- **Signed masks.** `1 << 31` shifts into the sign bit of an `int` (undefined before C++20) and
+- **Signed masks.** `1 << 31` shifts into the sign bit of an `int` (undefined in C; implementation-defined in C++14/17, and in C++11 after
+  CWG 1457; defined since C++20; see [expr.shift]) and
   `~` on a signed value gives a negative number. Build masks from unsigned literals (`1u`, `1ull`).
 - **Wrong width for the mask.** `x & ~(1u << 3)` on a `uint64_t` clears the upper 32 bits too, because `~(1u << 3)` is a 32-bit value that is
   zero-extended. Use `1ull` or `UINT64_C(1)`.
