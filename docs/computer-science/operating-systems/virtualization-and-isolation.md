@@ -25,7 +25,7 @@ section, which this page links to at the end.
 gets its own virtual CPUs, memory and devices, and runs its **own kernel**. The guest's kernel is
 untrusted from the host's point of view. The boundary is enforced by the CPU's virtualization
 extensions and the IOMMU, and administered by the hypervisor (see
-[Hardware Virtualization](../cpu-architecture/hardware-virtualization.md)).
+[Hardware Virtualization](../cpu-architecture/hardware-virtualization/vt-x-and-amd-v.md)).
 
 **OS-level isolation: containers.** One kernel serves every workload, but gives each group of
 processes a partitioned *view* of the kernel's resources: its own process-ID space, filesystem
@@ -151,7 +151,7 @@ configuration.
 
 ## Where this goes next
 
-- [Hardware Virtualization](../cpu-architecture/hardware-virtualization.md) — the CPU support every
+- [Hardware Virtualization](../cpu-architecture/hardware-virtualization/vt-x-and-amd-v.md) — the CPU support every
   VM-based design above depends on.
 - [OS Structure: Monolithic, Microkernel, Hybrid](./os-structure-monolithic-microkernel-hybrid.md) —
   the same "how much code is trusted" argument, applied to a kernel's own structure.

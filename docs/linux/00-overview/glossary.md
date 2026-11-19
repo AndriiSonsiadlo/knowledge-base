@@ -234,7 +234,7 @@ Every term below links to the one page that owns and genuinely defines it, so "w
 
 **Eligibility** — under EEVDF, a task is eligible exactly when its lag is non-negative (its vruntime is at or behind the runqueue's average virtual time `V`); only eligible tasks are candidates for selection at all, regardless of how early their virtual deadline would otherwise be. [EEVDF](../07-scheduling/eevdf.md)
 
-**EPT and NPT** — Intel's and AMD's second-level page tables, translating guest physical addresses to host physical addresses in hardware. [Hardware Virtualization](../../computer-science/cpu-architecture/hardware-virtualization.md)
+**EPT and NPT** — Intel's and AMD's second-level page tables, translating guest physical addresses to host physical addresses in hardware. [Hardware Virtualization](../../computer-science/cpu-architecture/hardware-virtualization/vt-x-and-amd-v.md)
 
 **`ERESTARTSYS`** — an internal-only return value a blocking syscall hands back when a signal interrupts it, never seen by user space: the kernel either rewinds `pt_regs->ip` to re-execute the `SYSCALL` instruction (if the handler was installed with `SA_RESTART`) or converts it to the `-EINTR` user space actually observes. [Arguments, Returns, and errno](../05-syscalls-and-the-boundary/arguments-return-values-and-errno.md)
 
@@ -598,7 +598,7 @@ Every term below links to the one page that owns and genuinely defines it, so "w
 
 **Policy routing rule** — an `ip rule` entry that selects which routing table to consult based on source, mark, interface, UID, or protocol, evaluated in priority order before any route lookup. [Routing and Neighbours](../13-networking-stack/routing-and-neighbours.md)
 
-**Popek–Goldberg requirements** — The 1974 conditions for a virtualizable architecture: every sensitive instruction must be privileged, so it traps when run in a VM. [Hardware Virtualization](../../computer-science/cpu-architecture/hardware-virtualization.md)
+**Popek–Goldberg requirements** — The 1974 conditions for a virtualizable architecture: every sensitive instruction must be privileged, so it traps when run in a VM. [Hardware Virtualization](../../computer-science/cpu-architecture/hardware-virtualization/vt-x-and-amd-v.md)
 
 **Port publishing** — Making a container port reachable on a host port, implemented as a DNAT rule plus conntrack. [Container Networking](../15-containers-and-virtualization/container-networking.md)
 
@@ -920,19 +920,19 @@ Every term below links to the one page that owns and genuinely defines it, so "w
 
 **Virtqueue** — virtio's shared-memory ring of buffer descriptors between guest driver and device, with available and used rings and suppressible notifications. [virtio and Paravirtual Devices](../15-containers-and-virtualization/virtio-and-paravirtualization.md)
 
-**VM exit** — A transfer from a guest to the hypervisor caused by an intercepted instruction or event, with the reason recorded for the hypervisor to handle. [Hardware Virtualization](../../computer-science/cpu-architecture/hardware-virtualization.md)
+**VM exit** — A transfer from a guest to the hypervisor caused by an intercepted instruction or event, with the reason recorded for the hypervisor to handle. [Hardware Virtualization](../../computer-science/cpu-architecture/hardware-virtualization/vt-x-and-amd-v.md)
 
 **VMA (`vm_area_struct`)** — one contiguous range of a process's address space with uniform properties (permissions, a backing file and offset if any), describing what the process is *entitled* to have mapped; almost every memory operation a process performs is first an operation on the VMA collection, with the page tables catching up lazily afterward. [`mm_struct` and VMAs](../08-memory-management/mm-struct-and-vmas.md)
 
 **`vmalloc`** — allocates scattered physical pages and builds new page-table entries mapping them consecutively into one virtual range, for callers that need virtual contiguity but not physical; it costs page-table setup and TLB pressure a `kmalloc` allocation in the already-mapped direct map does not pay. [`vmalloc` and Choosing an Allocator](../08-memory-management/vmalloc-and-choosing-an-allocator.md)
 
-**VMCS (virtual machine control structure)** — Intel's in-memory structure holding a vCPU's guest and host state and the controls deciding which events exit. [Hardware Virtualization](../../computer-science/cpu-architecture/hardware-virtualization.md)
+**VMCS (virtual machine control structure)** — Intel's in-memory structure holding a vCPU's guest and host state and the controls deciding which events exit. [Hardware Virtualization](../../computer-science/cpu-architecture/hardware-virtualization/vt-x-and-amd-v.md)
 
 **`vmlinux`** — the uncompressed ELF kernel image carrying full DWARF debug symbols when `CONFIG_DEBUG_INFO` is on; it is not bootable itself and exists to be read by tools like GDB. [Building a Kernel](../01-lab-and-toolchain/building-a-kernel.md)
 
 **`vmlinuz`** — the conventional installed name (e.g. `/boot/vmlinuz-$(uname -r)`) a distribution gives to a copy of its `bzImage`; same file, different name and location. [Building a Kernel](../01-lab-and-toolchain/building-a-kernel.md)
 
-**VMX root and non-root** — Intel VT-x's two modes: the hypervisor runs in root mode, guests in non-root, and sensitive events in non-root cause a VM exit. [Hardware Virtualization](../../computer-science/cpu-architecture/hardware-virtualization.md)
+**VMX root and non-root** — Intel VT-x's two modes: the hypervisor runs in root mode, guests in non-root, and sensitive events in non-root cause a VM exit. [Hardware Virtualization](../../computer-science/cpu-architecture/hardware-virtualization/vt-x-and-amd-v.md)
 
 **Vruntime** — a task's real execution time divided by its scheduling weight, originally used by CFS to pick directly the task furthest behind (the leftmost node of a red-black tree ordered by vruntime); at v6.18 it is still accumulated the same way, but EEVDF no longer compares it directly to choose who runs — it instead feeds lag (eligibility) and the virtual-deadline calculation. [CFS and Virtual Runtime](../07-scheduling/cfs-and-vruntime.md)
 

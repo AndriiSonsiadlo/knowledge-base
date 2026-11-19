@@ -5,7 +5,7 @@ sidebar_label: "KVM"
 sidebar_position: 11
 tags: [linux, kernel, containers]
 prerequisites:
-  - computer-science/cpu-architecture/hardware-virtualization
+  - computer-science/cpu-architecture/hardware-virtualization/vt-x-and-amd-v
   - linux/containers-and-virtualization/what-a-container-actually-is
   - linux/device-drivers-and-hardware/talking-to-user-space
 draft: false
@@ -16,7 +16,7 @@ draft: false
 KVM turns the kernel into a hypervisor with surprisingly little new machinery. A VM is a process.
 Each virtual CPU is a thread, guest memory is ordinary process memory, and the whole interface is
 `ioctl()`s on file descriptors from `/dev/kvm`. The hardware support described in
-[Hardware Virtualization](../../computer-science/cpu-architecture/hardware-virtualization.md) does
+[Hardware Virtualization](../../computer-science/cpu-architecture/hardware-virtualization/vt-x-and-amd-v.md) does
 the hard part. KVM's job is the loop around `VMRUN` (AMD) or `VMRESUME` (Intel), and QEMU's job is
 everything that loop hands back to user space.
 

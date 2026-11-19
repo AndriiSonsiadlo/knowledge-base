@@ -1,0 +1,9 @@
+{
+  "label": "Hardware Virtualization",
+  "position": 11,
+  "link": {
+    "type": "generated-index",
+    "slug": "/computer-science/cpu-architecture/hardware-virtualization",
+    "description": "How a CPU runs a guest kernel natively and still keeps control: trap-and-emulate, VT-x and AMD-V, nested paging, and device passthrough."
+  }
+}
