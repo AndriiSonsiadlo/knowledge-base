@@ -17,6 +17,15 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 // A frame without `cells` keeps the previous frame's cells. Every note is also
 // listed in a "All steps as text" disclosure, so search, print and screen
 // readers get the whole trace without playing it.
+//
+// Optional, for machine-level traces (instructions stepping a stack):
+//   code={["push rbp", "mov rbp, rsp"]}  a listing shown beside the cells; a
+//                                        frame's `line` (0-based) marks the
+//                                        instruction that frame just executed.
+//   layout="column"                      cells stack top to bottom (a stack
+//                                        drawn with high addresses on top).
+//   labels={["0x...f8", ...]}            slot captions instead of indexes; a
+//                                        frame's own `labels` overrides them.
 
 const useIsoLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -64,6 +73,9 @@ export default function Trace({
   accent = "green",
   frames = [],
   speed = 1200,
+  code,
+  layout = "row",
+  labels,
 }) {
   // Throwing before the hooks is safe: a throw ends the render, so hook order
   // never differs between two completed renders.
@@ -78,6 +90,7 @@ export default function Trace({
   const [playing, setPlaying] = useState(false);
   const trackRef = useRef(null);
   const posRef = useRef(new Map());
+  const codeRef = useRef(null);
 
   useEffect(() => {
     if (!playing) return undefined;
@@ -94,20 +107,38 @@ export default function Trace({
     const track = trackRef.current;
     if (!track) return;
     const reduce = prefersReducedMotion();
+    const column = layout === "column";
     const seen = new Map();
     for (const el of track.querySelectorAll("[data-cell]")) {
       const id = el.dataset.cell;
-      const x = el.offsetLeft;
+      const x = column ? el.offsetTop : el.offsetLeft;
       const old = posRef.current.get(id);
       seen.set(id, x);
       if (reduce || old === undefined || old === x || !el.animate) continue;
+      const axis = column ? "translateY" : "translateX";
       el.animate(
-        [{ transform: `translateX(${old - x}px)` }, { transform: "none" }],
-        { duration: Math.min(350, speed * 0.6), easing: "ease-out" },
+        [{ transform: `${axis}(${old - x}px)` }, { transform: "none" }],
+        {
+          duration: Math.min(350, speed * 0.6),
+          easing: "ease-out",
+        },
       );
     }
     posRef.current = seen;
   }, [i]);
+
+  // Keep the current instruction visible inside a tall listing. Scrolls the
+  // listing box only, never the page.
+  const line = frames[i].line;
+  useEffect(() => {
+    const box = codeRef.current;
+    const cur = box?.querySelector(`[data-line="${line}"]`);
+    if (!box || !cur || box.scrollHeight <= box.clientHeight) return;
+    const top = cur.offsetTop; // the listing is position: relative
+    const bottom = box.scrollTop + box.clientHeight;
+    if (top < box.scrollTop || top + cur.offsetHeight > bottom)
+      box.scrollTop = top - box.clientHeight / 3;
+  }, [line]);
 
   const f = frames[i];
   const cells = ids[i];
@@ -116,6 +147,7 @@ export default function Trace({
   const done = new Set(f.done ?? []);
   const [lo, hi] = f.range ?? [0, cells.length - 1];
   const vars = Object.entries(f.vars ?? {});
+  const slotLabels = f.labels ?? labels;
   const atEnd = i === n - 1;
 
   const go = (k) => {
@@ -141,8 +173,27 @@ export default function Trace({
       aria-label={title}
     >
       {title && <div className="kb-tr__title">{title}</div>}
-      <div className="kb-tr__stage">
-        <ol className="kb-tr__track" ref={trackRef} aria-label="Cells">
+      <div className={`kb-tr__stage${code ? " kb-tr__stage--code" : ""}`}>
+        {code && (
+          <ol className="kb-tr__code" aria-label="Code" ref={codeRef}>
+            {code.map((line, k) => (
+              <li
+                // biome-ignore lint/suspicious/noArrayIndexKey: a listing is a fixed list
+                key={k}
+                data-line={k}
+                className={`kb-tr__line${k === f.line ? " kb-tr__line--current" : ""}`}
+                aria-current={k === f.line ? "step" : undefined}
+              >
+                <code>{line}</code>
+              </li>
+            ))}
+          </ol>
+        )}
+        <ol
+          className={`kb-tr__track${layout === "column" ? " kb-tr__track--column" : ""}`}
+          ref={trackRef}
+          aria-label="Cells"
+        >
           {cells.map((c, k) => {
             const state = active.has(k)
               ? "active"
@@ -158,7 +209,7 @@ export default function Trace({
                 className={`kb-tr__cell kb-tr__cell--${state}`}
               >
                 <span className="kb-tr__value">{String(c.value)}</span>
-                <span className="kb-tr__index">{k}</span>
+                <span className="kb-tr__index">{slotLabels?.[k] ?? k}</span>
                 <span className="kb-tr__mark">{marks[k] ?? ""}</span>
               </li>
             );

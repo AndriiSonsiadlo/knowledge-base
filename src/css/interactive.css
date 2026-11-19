@@ -244,8 +244,93 @@
   margin: 0.5rem 0 0;
 }
 
+/* Trace with a code listing beside the cells, and the column (stack) layout. */
+.kb-tr__stage--code {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: start;
+}
+
+.kb-tr__stage--code > :not(.kb-tr__code) {
+  grid-column: 2;
+}
+
+.kb-tr__stage--code > .kb-tr__code {
+  grid-row: 1 / span 3;
+}
+
+.markdown .kb-tr ol.kb-tr__code,
+.kb-tr__code {
+  margin: 0;
+  padding: 0.4rem 0;
+  border: 1px solid var(--kb-dg-stroke);
+  border-radius: 0.45rem;
+  background: var(--kb-dg-bg);
+  list-style: none;
+  position: relative;
+  max-height: 24rem;
+  overflow: auto;
+}
+
+.markdown .kb-tr li.kb-tr__line,
+.kb-tr__line {
+  margin: 0;
+  padding: 0 0.6rem;
+  border-left: 3px solid transparent;
+  white-space: pre;
+  transition: background-color 0.25s;
+}
+
+.kb-tr__line code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+
+.kb-tr__line--current {
+  border-left-color: var(--kb-dg-accent);
+  background: color-mix(in srgb, var(--kb-dg-accent) 18%, transparent);
+}
+
+.kb-tr__line--current code {
+  font-weight: 700;
+}
+
+.kb-tr__track--column {
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-x: visible;
+}
+
+.kb-tr__track--column .kb-tr__cell {
+  grid-template-columns: 5.5rem minmax(0, 1fr) 3rem;
+  align-items: center;
+  column-gap: 0.4rem;
+  min-width: 0;
+}
+
+.kb-tr__track--column .kb-tr__value {
+  justify-content: start;
+  min-height: 2rem;
+  padding: 0 0.6rem;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.kb-tr__track--column .kb-tr__index {
+  justify-self: end;
+}
+
+.kb-tr__track--column .kb-tr__mark {
+  justify-self: start;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .kb-tr__value {
+  .kb-tr__value,
+  .kb-tr__line {
     transition: none;
   }
 }
@@ -257,6 +342,23 @@
 
   .kb-tr__stage {
     padding: 0.75rem;
+  }
+
+  .kb-tr__stage--code {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kb-tr__stage--code > :not(.kb-tr__code) {
+    grid-column: 1;
+  }
+
+  .kb-tr__stage--code > .kb-tr__code {
+    grid-row: auto;
+    margin-bottom: 0.75rem;
+  }
+
+  .kb-tr__track--column .kb-tr__cell {
+    grid-template-columns: 4.5rem minmax(0, 1fr) 2.5rem;
   }
 }
 
