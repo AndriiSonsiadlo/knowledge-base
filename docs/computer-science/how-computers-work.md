@@ -169,7 +169,7 @@ read in the same cycle. Many microcontrollers are built this way, and mainstream
 idea internally with separate level-1 instruction and data caches, while still presenting one
 address space to software.
 
-## Pitfalls in thinking about layers
+## Pitfalls
 
 - **Abstractions leak through timing.** Two programs with identical results at the ISA layer can
   differ in speed by an order of magnitude because of the microarchitecture: walking an array in
