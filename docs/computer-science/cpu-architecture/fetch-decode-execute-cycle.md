@@ -99,7 +99,7 @@ would have left the PC at `0x8` and execution would fall through.
 The third step is the one that causes trouble for fast CPUs. Until the `je` has executed, the next
 PC is unknown: `0x0` or `0x8`. A CPU that wants to fetch the next instruction before the current one
 finishes has to guess. That is the problem [pipelining](./pipelining.md) runs into and
-[branch prediction](./superscalar-and-out-of-order-execution.md) solves.
+[branch prediction](./superscalar-and-out-of-order/branch-prediction.md) solves.
 
 ## Where interrupts fit
 
@@ -115,7 +115,7 @@ mechanism is covered in [Exceptions, Traps and Interrupts](./exceptions-traps-an
   core overlaps dozens of instructions at different stages and can finish more than one per clock.
 - **"The CPU executes the source code in order, so it runs in order."** The visible result matches
   in-order execution. Inside, modern cores reorder freely; the
-  [out-of-order](./superscalar-and-out-of-order-execution.md) page shows how they keep the illusion.
+  [out-of-order](./superscalar-and-out-of-order/out-of-order-execution.md) page shows how they keep the illusion.
 - **"PC + 1."** The PC advances by the instruction's length in bytes: 4 on AArch64, 1 to 15 on
   x86-64.
 

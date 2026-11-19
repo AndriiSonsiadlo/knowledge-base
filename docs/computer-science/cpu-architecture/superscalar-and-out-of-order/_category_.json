@@ -1,0 +1,9 @@
+{
+  "label": "Superscalar and Out-of-Order",
+  "position": 5,
+  "link": {
+    "type": "generated-index",
+    "slug": "/computer-science/cpu-architecture/superscalar-and-out-of-order",
+    "description": "How one core runs several instructions per cycle: wide issue, branch prediction, out-of-order execution, and the speculation behind Spectre."
+  }
+}

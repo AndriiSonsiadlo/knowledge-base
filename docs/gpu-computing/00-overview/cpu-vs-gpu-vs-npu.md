@@ -14,7 +14,7 @@ The consequence is that "which is fastest" is the wrong framing. Each is fastest
 
 ## Three design points
 
-**The CPU is a latency machine.** It is optimised to finish one dependent instruction chain as quickly as possible, using out-of-order execution, speculation, and a deep cache hierarchy to keep a small number of threads moving through irregular, branchy code. Nothing about a CPU assumes your work is parallel; it assumes it is *unpredictable*. For how that machinery works, see [Superscalar and Out-of-Order Execution](../../computer-science/cpu-architecture/superscalar-and-out-of-order-execution.md).
+**The CPU is a latency machine.** It is optimised to finish one dependent instruction chain as quickly as possible, using out-of-order execution, speculation, and a deep cache hierarchy to keep a small number of threads moving through irregular, branchy code. Nothing about a CPU assumes your work is parallel; it assumes it is *unpredictable*. For how that machinery works, see [Out-of-Order Execution](../../computer-science/cpu-architecture/superscalar-and-out-of-order/out-of-order-execution.md).
 
 **The GPU is a throughput machine.** It assumes thousands of independent work items and applies the same instruction across a warp of 32 threads at a time, hiding memory latency by keeping many warps resident and switching between them for free. It remains a general-purpose processor — you write arbitrary C++ that runs on it — but the model only performs when your problem supplies the parallelism it assumes.
 
@@ -73,5 +73,5 @@ Integrated designs blur it further. On Apple silicon, on a Snapdragon SoC, and o
 - [Why GPUs Exist](./why-gpus-exist.md) — the transistor-budget argument this page extends to a third design point.
 - [The Accelerator Landscape](./the-accelerator-landscape.md) — who ships which of these, and the software stack each implies.
 - [What Is an NPU](../12-npu-and-inference-accelerators/what-is-an-npu.md) — the dataflow architecture and its operator-coverage problem in full.
-- [Superscalar and Out-of-Order Execution](../../computer-science/cpu-architecture/superscalar-and-out-of-order-execution.md) — the CPU-side machinery a GPU deliberately omits.
+- [Out-of-Order Execution](../../computer-science/cpu-architecture/superscalar-and-out-of-order/out-of-order-execution.md) — the CPU-side machinery a GPU deliberately omits.
 - [GPU & Accelerators](../readme.md) — the section index and its three learning paths.
