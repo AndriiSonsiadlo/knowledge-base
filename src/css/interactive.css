@@ -438,6 +438,8 @@
 
 .kb-sim__bitgroup {
   display: grid;
+  min-width: 0;
+  max-width: 100%;
   justify-items: center;
   gap: 0.2rem;
   --kb-bit-tint: transparent;
@@ -458,6 +460,8 @@
 
 .kb-sim__bitcells {
   display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   gap: 2px;
   padding: 2px;
   border-radius: 0.4rem;
