@@ -153,7 +153,7 @@ Output with GCC 15.2 (`g++ -std=c++20`):
   not fit a 32-bit `int`, so its type is `unsigned int`. Add `u`/`ull` suffixes when building masks
   so the type is what you meant.
 - **Shifting by the full width or more is undefined.** `x << 32` on a 32-bit `x` is undefined
-  behavior in C and C++ ([expr.shift]); on x86-64 the hardware masks the count to 5 bits, so it
+  behavior in C and C++ ([expr.shift]); on x86-64 the hardware masks the count to 5 bits for 32-bit operands (6 bits for 64-bit), so it
   often looks like `x << 0`, which is worse than a crash.
 - **Precedence.** `x & 1 == 0` parses as `x & (1 == 0)`, because `==` binds tighter than `&`.
   Parenthesize: `(x & 1) == 0`.
