@@ -88,7 +88,7 @@ Put that in a `.gdbinit` next to the project and the session becomes one command
 | `info registers` | The core registers | Add `$msp`, `$psp`, `$primask`, `$basepri`, `$control` by name |
 | `p/x *(uint32_t*)0xE000ED28` | Read `CFSR` from a halted target | The live version of the fault procedure |
 | `x/16xw $sp` | Dump 16 words from the stack | The exception frame, read by hand |
-| `x/8i $pc` | Disassemble around the PC | Where [Reading Disassembly](../../computer-science/assembly/reading-disassembly.md) starts |
+| `x/8i $pc` | Disassemble around the PC | Where [Reading Disassembly](../../computer-science/assembly/reading-disassembly/tools-and-setup.md) starts |
 | `monitor cortex_m maskisr on` | Step over an ISR instead of into it | Essential when stepping code that a timer interrupt keeps stealing |
 | `set var x = 1` | Change a variable, or `set $pc = ...` | Skip a hang, test a branch, avoid a rebuild |
 | `compare-sections` | Verify flash matches the ELF | Catches "I forgot to `load`", which costs hours |

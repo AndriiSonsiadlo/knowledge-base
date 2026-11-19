@@ -1,0 +1,9 @@
+{
+  "label": "Calling Conventions",
+  "position": 2,
+  "link": {
+    "type": "generated-index",
+    "slug": "/computer-science/assembly/calling-conventions",
+    "description": "How a function call works in memory: the stack, the System V and Windows x64 rules for arguments and registers, and one call traced instruction by instruction."
+  }
+}

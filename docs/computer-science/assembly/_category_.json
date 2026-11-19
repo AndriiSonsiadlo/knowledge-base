@@ -4,6 +4,6 @@
   "link": {
     "type": "generated-index",
     "slug": "/computer-science/assembly",
-    "description": "Reading and writing x86-64 assembly: registers, calling conventions and disassembly."
+    "description": "Reading and writing x86-64 assembly: registers and instructions, calling conventions and the stack, and reading disassembly."
   }
 }

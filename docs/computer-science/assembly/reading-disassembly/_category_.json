@@ -1,0 +1,9 @@
+{
+  "label": "Reading Disassembly",
+  "position": 3,
+  "link": {
+    "type": "generated-index",
+    "slug": "/computer-science/assembly/reading-disassembly",
+    "description": "Turning machine code back into meaning: the tools, then the shapes that if, loops, switch, calls and stack frames leave in a listing."
+  }
+}

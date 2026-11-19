@@ -7,7 +7,7 @@ tags: [linux, kernel, syscalls]
 prerequisites:
   - linux/syscalls-and-the-boundary/the-syscall-table-and-dispatch
 related:
-  - computer-science/assembly/calling-conventions-and-the-stack
+  - computer-science/assembly/calling-conventions/system-v-amd64-abi
 draft: false
 ---
 
@@ -43,7 +43,7 @@ across the boundary. libc's syscall wrappers quietly move the fourth argument fr
 before executing `SYSCALL`, which is why C code calling `write(2)` normally never notices the
 substitution — only code written directly against `syscall(2)` or raw assembly has to know about it.
 The full C-side convention, including how the stack and the remaining registers are used, is covered in
-[Calling Conventions and the Stack](../../computer-science/assembly/calling-conventions-and-the-stack.md);
+[Calling Conventions and the Stack](../../computer-science/assembly/calling-conventions/system-v-amd64-abi.md);
 this page only concerns the six registers the syscall boundary itself uses.
 
 ## Six arguments, and what happens beyond

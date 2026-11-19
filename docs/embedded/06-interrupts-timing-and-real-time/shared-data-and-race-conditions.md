@@ -68,7 +68,7 @@ void main_loop(void)                 /* consumer */
 </TabItem>
 </Tabs>
 
-*The load-modify-store shape any Armv7-M compiler must emit for a read-modify-write on a `volatile` object; literal pools folded into `ldr =` for readability. Check yours with `arm-none-eabi-objdump -d` rather than assuming — see [Reading Disassembly](../../computer-science/assembly/reading-disassembly.md).*
+*The load-modify-store shape any Armv7-M compiler must emit for a read-modify-write on a `volatile` object; literal pools folded into `ldr =` for readability. Check yours with `arm-none-eabi-objdump -d` rather than assuming — see [Reading Disassembly](../../computer-science/assembly/reading-disassembly/tools-and-setup.md).*
 
 The interleaving that loses data, with `pulses` starting at 7:
 

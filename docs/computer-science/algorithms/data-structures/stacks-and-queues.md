@@ -150,7 +150,7 @@ loop simply becomes quadratic.
 
 ### Where stacks are the machine, not a choice
 
-The [call stack](../../assembly/calling-conventions-and-the-stack.md) is a stack because function
+The [call stack](../../assembly/calling-conventions/the-call-stack.md) is a stack because function
 calls nest: a function returns to its most recent caller, which is precisely LIFO. Every recursive
 algorithm therefore uses a stack whether or not it names one, and any recursion can be rewritten
 iteratively by managing that stack yourself — which is how you avoid stack-overflow on deep inputs.
@@ -317,4 +317,4 @@ unacceptable.
 
 - [Arrays & Dynamic Arrays](./arrays.md) — the usual backing store.
 - [Traversal: BFS & DFS](../graph-algorithms/traversal.md) — the two disciplines producing two different search orders.
-- [Calling Conventions & the Stack](../../assembly/calling-conventions-and-the-stack.md) — the stack the hardware itself maintains.
+- [Calling Conventions & the Stack](../../assembly/calling-conventions/the-call-stack.md) — the stack the hardware itself maintains.

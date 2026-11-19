@@ -15,7 +15,7 @@ Arm's answer to that pressure was Thumb: a 16-bit encoding of a 32-bit machine. 
 Cortex-M took the logical next step and dropped the ARM instruction set entirely. PM0214 Rev 10 §2.1.3 states it in one line: **"The Cortex-M4 processor only supports execution of instructions in Thumb state."** There is no other state to be in, no interworking to configure, and — as the last section of this page shows — one very specific way to make the processor angry about it.
 
 :::info[Prerequisites]
-[Instruction Set Architecture](../../computer-science/cpu-architecture/instruction-set-architecture.md) covers what an ISA is and the RISC/CISC framing this page assumes; [Reading Disassembly](../../computer-science/assembly/reading-disassembly.md) covers the general skill of reading a listing. This page is the Cortex-M-specific layer on both.
+[Instruction Set Architecture](../../computer-science/cpu-architecture/instruction-set-architecture.md) covers what an ISA is and the RISC/CISC framing this page assumes; [Reading Disassembly](../../computer-science/assembly/reading-disassembly/tools-and-setup.md) covers the general skill of reading a listing. This page is the Cortex-M-specific layer on both.
 :::
 
 ## How the processor knows an instruction's length
@@ -94,7 +94,7 @@ You do not need the instruction set memorised to get value out of a listing. Fou
 3. **Find the function boundaries by the prologue and epilogue.** A Cortex-M function almost always opens with a `PUSH` of the callee-saved registers plus `LR`, and closes with a `POP` that loads `PC` directly — which is both the return *and*, in a handler, the exception return, because a `POP` into `PC` is one of the three instruction forms that consume an `EXC_RETURN` value (PM0214 Rev 10, §2.3.7).
 4. **Ignore the mnemonics you don't know and read the operands.** Which registers, which memory addresses, which constants — that is where the bug usually is.
 
-The general craft of this is owned by [Reading Disassembly](../../computer-science/assembly/reading-disassembly.md); what is Cortex-M-specific is the width rule, the `.W` marker and the `POP {PC}` idiom.
+The general craft of this is owned by [Reading Disassembly](../../computer-science/assembly/reading-disassembly/tools-and-setup.md); what is Cortex-M-specific is the width rule, the `.W` marker and the `POP {PC}` idiom.
 
 :::warning[The missing Thumb bit: a function pointer or vector entry with bit 0 clear]
 `PC` bit 0 is not an address bit — it selects the instruction set state, and on Cortex-M there is only one legal value. Everything that writes `PC` therefore has to carry a 1 there:
@@ -119,7 +119,7 @@ The lockup case is the one that wastes the most time: if the fault occurs where 
 - [The Register Model](./cortex-m-register-model.md) — `EPSR.T`, the `ICI/IT` field, and `APSR.Q`/`GE` that the DSP extension adds.
 - [Exceptions and the Vector Table](./exceptions-and-the-vector-table.md) — where the "least-significant bit must be 1" rule bites hardest.
 - [The Cortex-M Family](./arm-cortex-m-profiles.md) — which cores implement Armv7-M, Armv7E-M and the Armv8-M instruction sets.
-- [Reading Disassembly](../../computer-science/assembly/reading-disassembly.md) — the general skill this page layers Cortex-M specifics onto.
+- [Reading Disassembly](../../computer-science/assembly/reading-disassembly/tools-and-setup.md) — the general skill this page layers Cortex-M specifics onto.
 - [Instruction Set Architecture](../../computer-science/cpu-architecture/instruction-set-architecture.md) — the RISC/CISC and encoding-design background.
 
 ## References

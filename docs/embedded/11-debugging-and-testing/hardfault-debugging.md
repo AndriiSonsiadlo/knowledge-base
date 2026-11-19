@@ -15,7 +15,7 @@ The mental model worth carrying: **the fault is not where the handler is, and th
 There is a second thing the hardware recorded, and it is the one people skip. The Cortex-M4 has four *configurable* faults — MemManage, BusFault, UsageFault, and the SecureFault that does not exist on this part — each with its own status bits. If their handlers are not enabled, or if a fault occurs while a same-or-higher-priority handler is already running, the fault **escalates** to HardFault. So on a default STM32 project almost every HardFault is really a UsageFault or a BusFault wearing a HardFault's exception number, and the diagnosis is a two-step: ask HardFault whether it is a stand-in, then ask the real fault what happened.
 
 :::info[Prerequisites]
-[The Register Model](../02-processor-architecture/cortex-m-register-model.md) owns `EXC_RETURN`, the exception stack frames, and the offsets this page reads from. Read the `EXC_RETURN` section there first — this page uses its results and does not re-derive them. [Exceptions and the Vector Table](../02-processor-architecture/exceptions-and-the-vector-table.md) covers where `HardFault_Handler` comes from and how the weak alias in the startup file is replaced. [Reading Disassembly](../../computer-science/assembly/reading-disassembly.md) is what you do with the faulting address once you have it.
+[The Register Model](../02-processor-architecture/cortex-m-register-model.md) owns `EXC_RETURN`, the exception stack frames, and the offsets this page reads from. Read the `EXC_RETURN` section there first — this page uses its results and does not re-derive them. [Exceptions and the Vector Table](../02-processor-architecture/exceptions-and-the-vector-table.md) covers where `HardFault_Handler` comes from and how the weak alias in the startup file is replaced. [Reading Disassembly](../../computer-science/assembly/reading-disassembly/tools-and-setup.md) is what you do with the faulting address once you have it.
 :::
 
 ## The five-step procedure
@@ -229,7 +229,7 @@ arm-none-eabi-objdump -d -S --start-address=0x08001a30 \
 
 When the build has no debug info — a release image from the field — the `.map` file still gives you the enclosing symbol: find the largest symbol address that is less than the `PC`. [Reading the Map File](../03-toolchain-and-build/elf-map-files-and-size.md) covers the map's structure and the `nm --print-size --size-sort` listing that makes this a two-second lookup. That gets you a function, not a line, which is usually enough to know where to look.
 
-Then read the disassembly around that address. [Reading Disassembly](../../computer-science/assembly/reading-disassembly.md) owns that skill; what is specific here is what you are looking for. A `PC` in the middle of a `ldr r3, [r2, #8]` with `r2` visible in the stacked frame as `0x00000000` is a null-pointer dereference and you are done in thirty seconds — which is the argument for capturing R0–R3 and R12, not just the `PC`.
+Then read the disassembly around that address. [Reading Disassembly](../../computer-science/assembly/reading-disassembly/tools-and-setup.md) owns that skill; what is specific here is what you are looking for. A `PC` in the middle of a `ldr r3, [r2, #8]` with `r2` visible in the stacked frame as `0x00000000` is a null-pointer dereference and you are done in thirty seconds — which is the argument for capturing R0–R3 and R12, not just the `PC`.
 
 :::warning[Two fault handlers that lie, and the fault that reports the wrong function]
 **The handler that reads `MSP` unconditionally.** Correct in bare-metal firmware where everything runs on `MSP`; wrong the day an RTOS is added, because tasks run on `PSP` and the frame is over there. `MSP` at that moment points into the handler's own stack, so every field you read is real memory and none of it is the crash. The symptom is unmistakable in hindsight: a "faulting" `PC` that resolves to a function in the kernel, or to your fault handler itself, on every crash regardless of what the firmware was doing. If your crash reports all name the same implausible function, this is why. Test `EXC_RETURN` bit 2.
@@ -268,7 +268,7 @@ Register addresses on this page are architectural — the System Control Block i
 - [The Register Model](../02-processor-architecture/cortex-m-register-model.md) — `EXC_RETURN` bit by bit, the six legal values, and the Basic and Extended frame layouts this page reads.
 - [Postmortem Debugging](./postmortem-and-crash-dumps.md) — where the `.noinit` record above goes, how it survives the reset, and how it reaches you from the field.
 - [SWD, JTAG, and GDB](./swd-jtag-and-gdb.md) — reading `CFSR` live from a halted target, and the watchpoints that catch the corruption before it faults.
-- [Reading Disassembly](../../computer-science/assembly/reading-disassembly.md) — what to do with the instruction at the faulting `PC` once `addr2line` has found it.
+- [Reading Disassembly](../../computer-science/assembly/reading-disassembly/tools-and-setup.md) — what to do with the instruction at the faulting `PC` once `addr2line` has found it.
 - [Reading the Map File](../03-toolchain-and-build/elf-map-files-and-size.md) — resolving a `PC` to an enclosing symbol when the release build has no debug info.
 
 ## References

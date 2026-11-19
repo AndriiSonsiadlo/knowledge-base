@@ -15,7 +15,7 @@ That split is the mental model worth carrying. The visible sixteen are what your
 This page is the reference the rest of the section builds on. The last section, on `EXC_RETURN`, is the one to bookmark: it is the single value that tells a fault handler where to look for the crash, and getting it wrong sends you to a plausible-looking wrong address.
 
 :::info[Prerequisites]
-[Registers and Instructions](../../computer-science/assembly/registers-and-instructions.md) covers what a register file *is* and why compilers care; this page assumes that and goes Cortex-M-specific. [Calling Conventions and the Stack](../../computer-science/assembly/calling-conventions-and-the-stack.md) explains the caller/callee-saved split that the exception stack frame below silently implements in hardware.
+[Registers and Instructions](../../computer-science/assembly/registers-and-instructions.md) covers what a register file *is* and why compilers care; this page assumes that and goes Cortex-M-specific. [Calling Conventions and the Stack](../../computer-science/assembly/calling-conventions/the-call-stack.md) explains the caller/callee-saved split that the exception stack frame below silently implements in hardware.
 :::
 
 ## The sixteen visible registers
@@ -229,7 +229,7 @@ The one that produces the strangest symptom is constructing an `EXC_RETURN` by h
 - [Exceptions and the Vector Table](./exceptions-and-the-vector-table.md) — where the exception this page's stack frame belongs to came from, and what `IPSR` is counting.
 - [Thumb-2 and Code Density](./thumb-and-instruction-sets.md) — why `PC` bit 0 and `EPSR.T` exist, and what happens when they disagree.
 - [The Cortex-M Family](./arm-cortex-m-profiles.md) — which cores have the FP extension that makes the Extended frame possible at all.
-- [Calling Conventions and the Stack](../../computer-science/assembly/calling-conventions-and-the-stack.md) — the AAPCS caller-saved set that the Basic frame reproduces in hardware.
+- [Calling Conventions and the Stack](../../computer-science/assembly/calling-conventions/the-call-stack.md) — the AAPCS caller-saved set that the Basic frame reproduces in hardware.
 
 ## References
 

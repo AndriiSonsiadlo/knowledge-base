@@ -157,7 +157,7 @@ Both compilers chose load, add, store here, because the result is also the retur
 have written `addl %esi, (%rdi)` in one instruction; AArch64 has no such form. The arguments arrive
 in different registers too (`rdi`/`esi` vs `x0`/`w1`). Which register carries which argument is not
 the ISA but the **calling convention**, an agreement layered on top of it (see
-[calling conventions](../assembly/calling-conventions-and-the-stack.md)).
+[calling conventions](../assembly/calling-conventions/system-v-amd64-abi.md)).
 
 ## Pitfalls
 
