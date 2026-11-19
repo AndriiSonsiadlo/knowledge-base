@@ -1,0 +1,9 @@
+{
+  "label": "Memory Ordering",
+  "position": 9,
+  "link": {
+    "type": "generated-index",
+    "slug": "/computer-science/cpu-architecture/memory-ordering",
+    "description": "Why other cores can see your loads and stores out of order, what x86 and Arm promise, and how fences and acquire/release restore the order you need."
+  }
+}

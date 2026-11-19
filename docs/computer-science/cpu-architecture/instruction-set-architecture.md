@@ -42,7 +42,7 @@ An ISA specification defines:
 | **Encoding** | Which bit pattern means which instruction | x86-64 `48 01 D8` is `add rax, rbx` |
 | **Architectural registers** | The named storage the program can use | x86-64: 16 general-purpose 64-bit registers |
 | **Addressing modes** | How an instruction names a memory operand | `[base + index*scale + displacement]` on x86-64 |
-| **Memory model** | Which reorderings of loads and stores other cores may observe | x86 TSO vs Arm's weaker model, see [memory ordering](./memory-ordering-and-consistency.md) |
+| **Memory model** | Which reorderings of loads and stores other cores may observe | x86 TSO vs Arm's weaker model, see [memory ordering](./memory-ordering/why-reordering-happens.md) |
 | **Privilege and exceptions** | Which instructions are restricted, and what happens on faults | [Privilege levels](./privilege-levels-and-protection.md), [exceptions](./exceptions-traps-and-interrupts.md) |
 
 An **opcode** is the field of an encoding that selects the operation; **operands** are what it acts

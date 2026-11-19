@@ -6,7 +6,7 @@ sidebar_position: 1
 tags: [linux, kernel, locking]
 prerequisites:
   - linux/kernel-architecture-and-idioms/the-kernel-c-dialect
-  - computer-science/cpu-architecture/memory-ordering-and-consistency
+  - computer-science/cpu-architecture/memory-ordering/why-reordering-happens
 related:
   - computer-science/operating-systems/concurrency-and-synchronization
 draft: false

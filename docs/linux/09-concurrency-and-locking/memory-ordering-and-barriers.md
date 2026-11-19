@@ -7,7 +7,7 @@ tags: [linux, kernel, locking]
 prerequisites:
   - linux/concurrency-and-locking/why-kernel-concurrency-is-different
 related:
-  - computer-science/cpu-architecture/memory-ordering-and-consistency
+  - computer-science/cpu-architecture/memory-ordering/why-reordering-happens
 draft: false
 ---
 
@@ -30,7 +30,7 @@ Two independent things reorder your loads and stores, and a fix for one is not a
 same variable, splitting one access into several, inventing a read that was not in the source, or hoisting
 a load out of a loop it appears not to depend on. The **CPU** reorders at run time, independent of what
 the compiler emitted, through the store-buffer and speculation machinery
-[Memory Ordering and Consistency](../../computer-science/cpu-architecture/memory-ordering-and-consistency.md)
+[Memory Ordering and Consistency](../../computer-science/cpu-architecture/memory-ordering/why-reordering-happens.md)
 covers in hardware terms. A `barrier()` that stops the compiler from reordering two accesses does nothing
 to stop the CPU from reordering the instructions it compiles to, and an `smp_mb()` that fences the CPU
 does nothing to stop the compiler from having already reordered the C statements before that instruction
@@ -236,5 +236,5 @@ too often to be a reliable guide to the first.
   is how ordering questions are settled definitively rather than argued.
 - Paul E. McKenney, [*Is Parallel Programming Hard, And, If So, What Can You Do About It?*](https://mirrors.edge.kernel.org/pub/linux/kernel/people/paulmck/perfbook/perfbook.html),
   the memory-ordering chapter — free, and the most patient explanation available.
-- [Memory Ordering and Consistency](../../computer-science/cpu-architecture/memory-ordering-and-consistency.md) —
+- [Memory Ordering and Consistency](../../computer-science/cpu-architecture/memory-ordering/why-reordering-happens.md) —
   the hardware model this page assumes.

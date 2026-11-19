@@ -187,7 +187,7 @@ Disassembled with `objdump -dr -M intel` (relocations shown, raw bytes hidden):
 Both functions are the same four instructions. `endbr64` is the CET landing pad, the `call` to
 `__fentry__` is the ftrace hook, and the `jmp` to `__x86_return_thunk` is the Retbleed-mitigated
 return. Each actual store is one `mov DWORD PTR [rsi],edi`. x86-64's memory model (TSO, see
-[Memory Ordering and Consistency](../../computer-science/cpu-architecture/memory-ordering-and-consistency.md))
+[Memory Ordering and Consistency](../../computer-science/cpu-architecture/memory-ordering/why-reordering-happens.md))
 already keeps stores in order, and the uncached mapping makes the store go straight to the device.
 The CPU needs no barrier instruction for either.
 

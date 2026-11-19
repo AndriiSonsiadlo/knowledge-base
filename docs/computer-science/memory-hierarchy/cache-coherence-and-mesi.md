@@ -140,7 +140,7 @@ stateDiagram-v2
 ## Coherence is not consistency
 
 The closing distinction, and the reason this page and
-[Memory Ordering and Consistency](../cpu-architecture/memory-ordering-and-consistency.md) are
+[Why Memory Reordering Happens](../cpu-architecture/memory-ordering/why-reordering-happens.md) are
 separate pages rather than one. Coherence orders accesses to **one** memory location: it guarantees
 every core eventually agrees on the sequence of values a single line takes on. It says nothing
 about the order of accesses to **two different** locations — whether a store to `x` becomes visible
