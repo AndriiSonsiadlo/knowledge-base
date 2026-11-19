@@ -1,149 +1,163 @@
 ---
 id: multicore-and-parallelism
-title: Multicore & Parallelism
-sidebar_label: Multicore & Parallelism
+title: Multicore and Parallelism
+sidebar_label: Multicore and Parallelism
 sidebar_position: 6
-tags: [computer-science, cpu, multicore, smp, amdahls-law, hyper-threading]
+tags: [computer-science, cpu, multicore, smt, amdahl]
 ---
 
-# Multicore & Parallelism
+# Multicore and Parallelism
 
+For decades, each new processor ran old programs faster without any change to them: higher clock
+rates, deeper pipelines, wider out-of-order cores. In the mid-2000s that stopped. Raising the clock
+further cost more power and heat than a chip could dissipate, and extracting more parallelism from a
+single instruction stream gave diminishing returns. Chipmakers spent the extra transistors on more
+cores instead. That moved the burden to software: a program now gets faster only if it has work that
+can run in parallel. This page explains what a multicore chip shares, what SMT adds, and the law
+that bounds how much more cores can help.
 
-Making a single CPU core faster (higher clock speed, deeper pipelines, wider superscalar execution)
-ran into physical limits in the mid-2000s: higher clock speeds need more voltage, which increases
-power draw and heat roughly quadratically (dynamic power ∝ voltage² × frequency). Chipmakers hit a
-"power wall" and pivoted from making one core faster to putting multiple cores on one chip. This
-changed the fundamental question for performance from *"how fast is one thread?"* to *"how much of
-this workload can run in parallel?"*
+**Prerequisites:** [Superscalar Issue](./superscalar-and-out-of-order/superscalar-issue.md)
+(parallelism inside one core), [The Memory Hierarchy](../memory-hierarchy/the-memory-hierarchy.md).
 
-## Core Concepts
+## Why the clock stopped rising
 
-| Term | Meaning |
-|---|---|
-| **Core** | An independent processing unit within a CPU chip, with its own fetch/decode/execute pipeline. |
-| **SMP (Symmetric Multiprocessing)** | Multiple identical cores share the same memory, all running under one OS scheduler. |
-| **Hyper-Threading / SMT (Simultaneous Multithreading)** | One physical core presents itself as two (or more) logical cores by duplicating some hardware (registers) and sharing others (execution units) — increases utilization when one thread stalls (e.g., on a cache miss), but doesn't double real throughput. |
-| **Cache coherence** | The protocol (e.g., MESI) that keeps each core's view of shared memory consistent when multiple cores cache the same address — see [Memory Hierarchy & RAM](../memory-hierarchy/the-memory-hierarchy.md). |
-| **Amdahl's Law** | A formula for the maximum speedup from parallelizing part of a program, given the fraction that must remain serial. |
+The dynamic power of CMOS logic is roughly proportional to C x V² x f: switched capacitance, supply
+voltage squared, and frequency (Hennessy and Patterson, chapter 1). A higher frequency generally
+needs a higher voltage, so power rises much faster than speed. Two cores at a moderate clock can
+deliver more total work within the same power budget than one core pushed to its limit, *if* the
+work can be split. This is the **power wall**.
 
-## Mechanism
+## What a multicore chip shares
 
-```mermaid
-flowchart TB
-    subgraph Chip["CPU Package"]
-        subgraph Core1["Core 1"]
-            R1[Registers] --- E1[Execution Units]
-            L1a[L1/L2 Cache]
-        end
-        subgraph Core2["Core 2"]
-            R2[Registers] --- E2[Execution Units]
-            L1b[L1/L2 Cache]
-        end
-        L3["Shared L3 Cache"]
-        Core1 --- L3
-        Core2 --- L3
-    end
-    L3 --- RAM[(Main Memory)]
-```
+<Diagram title="A typical multicore package" accent="green" caption="Private caches per core, a shared last-level cache, one path to memory. The exact sharing varies by chip: lstopo shows your machine's real layout.">
+  <DiagramRow>
+    <DiagramGroup label="Core 0">
+      <DiagramNode icon="cpu" title="Pipeline, registers" />
+      <DiagramNode icon="layers" title="L1, L2 (private)" />
+    </DiagramGroup>
+    <DiagramGroup label="Core 1">
+      <DiagramNode icon="cpu" title="Pipeline, registers" />
+      <DiagramNode icon="layers" title="L1, L2 (private)" />
+    </DiagramGroup>
+  </DiagramRow>
+  <DiagramArrow label="coherence keeps the private copies consistent" />
+  <DiagramNode icon="layers" title="Shared L3" accent>All cores on the chip (or a cluster of them)</DiagramNode>
+  <DiagramArrow />
+  <DiagramNode icon="memory-stick" title="Memory controller and DRAM">Shared bandwidth</DiagramNode>
+</Diagram>
 
-Each core has its own private L1/L2 cache but typically shares a larger L3 cache and the memory bus
-with every other core on the chip. This sharing is why memory-bandwidth-heavy workloads don't scale
-linearly with core count — every core is competing for the same path to RAM.
+- **Cores** are complete, independent pipelines, each running its own instruction stream.
+- **Private caches** need a coherence protocol so that two cores never act on different values for
+  the same address; that protocol and its cost are on
+  [Cache Coherence and MESI](../memory-hierarchy/cache-coherence-and-mesi.md).
+- **Shared resources** (the last-level cache and memory bandwidth) are why a memory-bound program
+  stops scaling well before it runs out of cores.
+- On larger machines memory is attached to specific sockets, so some memory is closer than other
+  memory: [NUMA](../memory-hierarchy/numa-and-memory-topology.md).
 
-Real hardware is messier than the sketch. `lstopo` (from `hwloc`) prints the actual topology of the
-machine you are sitting at:
+<Figure src="/img/cs/cpu-architecture/topology-hwloc.png" alt="An lstopo topology map of a 32-core machine: two sockets, each holding two NUMA nodes, each node with its own L3 cache shared by eight cores" caption="An lstopo map of a two-socket, 32-core machine. Run lstopo-no-graphics (hwloc package) to see your own." />
 
-<Figure src="/img/cs/cpu-architecture/topology-hwloc.png"
-        alt="An lstopo topology map of a 32-core machine: two sockets, each holding two NUMA nodes, each node with its own L3 cache shared by eight cores"
-        caption="An lstopo map of a 32-core, two-socket machine. Each socket holds two NUMA nodes with their own memory and L3, cores share L2 in pairs, and a core reaching another node's memory pays noticeably more latency."
-        source="Wikimedia Commons" href="https://commons.wikimedia.org/wiki/File:Hwloc.png"
-        license="BSD" />
+## SMT: two threads, one core
 
-:::tip[Run it on your own machine]
-`lstopo-no-graphics` (Linux/macOS, from the `hwloc` package) prints this as text in a terminal. It is
-the fastest way to find out how many *physical* cores you have, which ones share an L3, and whether
-the box has more than one NUMA node — all things that change how you should pin threads.
-:::
+**Simultaneous multithreading (SMT)**, which Intel markets as Hyper-Threading, makes one physical core
+appear as two (or more) logical CPUs. Each logical CPU has its own architectural registers and PC;
+they share the execution units, caches and most of the pipeline. When one thread stalls on a cache
+miss, the other's instructions fill the idle units. SMT raises the utilization of one core; it does
+not double its capacity, and two threads competing for the same units or the same cache can each run
+slower than alone.
 
-### Amdahl's Law
+## Amdahl's law
 
-If a fraction **p** of a program's execution time can be parallelized across **N** processors, and
-the rest (**1 − p**) must run serially, the maximum possible speedup is:
+Split a program's single-core run time into a fraction `p` that can be parallelized and `1 - p` that
+cannot. On `N` cores, the parallel part takes `p / N` and the serial part is unchanged, so (Amdahl,
+1967):
 
-```text
-Speedup(N) = 1 / ((1 − p) + p / N)
-```
+$$
+\text{Speedup}(N) = \frac{1}{(1 - p) + p / N}
+$$
 
-| Parallel fraction (p) | Speedup at N=4 | Speedup at N=64 | Speedup at N=∞ |
-|---|---|---|---|
-| 50% | 1.6x | 1.9x | 2x |
-| 90% | 3.1x | 7.8x | 10x |
-| 99% | 3.9x | 39.3x | 100x |
+As `N` grows, the speedup approaches `1 / (1 - p)`. The serial fraction alone sets the ceiling.
 
-<Figure src="/img/cs/cpu-architecture/amdahls-law.png"
-        alt="Speedup curves against processor count for parallel portions of 50, 75, 90 and 95 percent, each flattening to a horizontal ceiling"
-        caption="Every curve flattens. The ceiling is set by the serial fraction alone — at 95% parallel, the best you can ever buy is 20x, no matter how many cores you add."
-        source="Wikimedia Commons" href="https://commons.wikimedia.org/wiki/File:AmdahlsLaw.svg"
-        license="CC BY-SA 3.0" />
+<Simulator title="Amdahl's law" accent="green" caption="Ideal model: perfect division of the parallel part, no communication or synchronization cost. Real programs do worse." params={[
+  { id: "p", label: "Parallel fraction (p)", min: 0, max: 1, step: 0.01, value: 0.9, format: (v) => `${Math.round(v * 100)}%` },
+  { id: "n", label: "Cores (N)", min: 1, max: 128, value: 8 },
+]}>
+  {({ p, n }) => {
+    const s = 1 / (1 - p + p / n);
+    const cap = p < 1 ? 1 / (1 - p) : Infinity;
+    return <SimBars items={[
+      { label: "Speedup", value: s, max: 128, highlight: true, format: (v) => `${v.toFixed(2)}x` },
+      { label: "Ceiling (N infinite)", value: Math.min(cap, 128), max: 128, format: () => (cap === Infinity ? "unbounded" : `${cap.toFixed(1)}x`) },
+      { label: "Efficiency (speedup / N)", value: s / n, max: 1, format: (v) => `${(v * 100).toFixed(0)}%` },
+    ]} />;
+  }}
+</Simulator>
 
-:::info[The takeaway]
-Even a small serial fraction caps your maximum speedup, no matter how many cores you add. Finding and
-eliminating serial bottlenecks (locks, single-threaded I/O, a shared queue) usually matters more than
-adding more cores.
-:::
+Try p = 0.9 and slide N from 8 to 128: the speedup moves from 4.7x to 9.3x while efficiency falls
+from 59% to 7%. Now set N = 8 and raise p from 0.9 to 0.99: the speedup jumps to 7.5x. Shrinking the
+serial part beats adding cores.
 
-## Practical Usage
+## Worked example: where the time goes
 
-```cpp showLineNumbers
-// Naive: false sharing hurts multicore scaling
-struct Counters { int a; int b; }; // a and b likely share one cache line
-// If thread 1 writes 'a' and thread 2 writes 'b', every write invalidates
-// the whole cache line for the other core — cache coherence traffic dominates.
+A program takes 100 s on one core: 10 s reading input in one thread, 85 s of independent per-item
+work, 5 s merging results under one lock.
 
-// Fixed: pad to separate cache lines (typically 64 bytes)
-struct alignas(64) PaddedCounter { int value; char padding[60]; };
-PaddedCounter a, b; // now on different cache lines, no false sharing
-```
+<Walkthrough title="Applying Amdahl to a real profile" accent="green">
+  <Step title="Find p">
 
-## Edge Cases & Pitfalls
+Only the per-item work parallelizes: p = 85 / 100 = <StepChange>0.85</StepChange>. The reading and the
+locked merge are serial: 15 s.
 
-- **False sharing**: independent variables that happen to sit on the same cache line cause
-  unnecessary cache-coherence traffic between cores, silently destroying multicore scaling — see the
-  example above.
-- **Hyper-Threading is not "free" cores.** Two logical cores on one physical core still share
-  execution units; expect noticeably less than 2x throughput, and sometimes *worse* performance for
-  cache- or ALU-bound workloads that don't have stalls to hide.
-- **More cores ≠ automatically faster.** Per Amdahl's Law, workloads dominated by serial sections
-  (locking, single producer/consumer pipelines) see rapidly diminishing returns from added cores.
+  </Step>
+  <Step title="16 cores">
 
-## Comparisons
+Time = 15 + 85 / 16 = 20.3 s. Speedup <StepChange>4.9x</StepChange> on 16 cores.
 
-| Approach | Scales with | Bottleneck |
-|---|---|---|
-| Single fast core | Clock speed, IPC | Power/heat wall (~5 GHz practical ceiling) |
-| Multicore (SMP) | Core count, for parallel workloads | Shared memory bandwidth, serial code sections (Amdahl's Law) |
-| SMT / Hyper-Threading | Utilization of stalls within one core | Shared execution units, cache contention |
+  </Step>
+  <Step title="The ceiling">
+
+With infinite cores: 15 s, speedup 1 / 0.15 = <StepChange>6.7x</StepChange>. No machine does better.
+
+  </Step>
+  <Step title="Fix the serial part instead">
+
+Parallelize reading (say down to 2 s) and give each thread a private result merged once at the end
+(1 s): serial 3 s. On 16 cores: 3 + 85 / 16 = 8.3 s, speedup <StepChange>12x</StepChange> on the same hardware.
+
+  </Step>
+</Walkthrough>
+
+**Gustafson's law** (1988) is the counterpoint: in practice people use more cores to solve *bigger*
+problems in the same time, and the parallel part usually grows with the problem while the serial
+part does not. Both are true; they answer different questions (fixed problem vs fixed time).
+
+## Misconceptions
+
+- **"Twice the cores, half the time."** Only for p = 1 and no shared-resource contention.
+- **"SMT doubles the cores."** It shares one core's execution units between two threads.
+- **"Independent variables cannot slow each other down."** Two threads writing different variables
+  on the same cache line force that line to bounce between cores (**false sharing**); see
+  [Cache Coherence and MESI](../memory-hierarchy/cache-coherence-and-mesi.md).
+
+## Recall
+
+<Arrange title="Order these from most to least speedup on 64 cores" items={["p = 0.99", "p = 0.95", "p = 0.90", "p = 0.50"]} />
+
+<Recall
+  invariant="Speedup(N) = 1 / ((1 - p) + p / N); it never exceeds 1 / (1 - p), whatever N is."
+  costs={[["p = 0.9, N = 8", "4.7x"], ["p = 0.9, N infinite", "10x"], ["p = 0.99, N = 64", "39x"]]}
+  reachFor="Deciding whether to buy more cores or to remove a serial bottleneck (a global lock, single-threaded input)."
+  trap="Measuring speedup on a small input and extrapolating. Serial setup and shared memory bandwidth often dominate as N grows." />
 
 ## References
 
-- Gene Amdahl, "Validity of the Single Processor Approach to Achieving Large Scale Computing
-  Capabilities" (1967) — the original paper defining Amdahl's Law.
-- Hennessy & Patterson, *Computer Architecture: A Quantitative Approach* — multiprocessor and cache
-  coherence chapters.
-
-### Books & Videos
-
-- Computerphile, [Multithreading Code](https://www.youtube.com/watch?v=7ENFeb-J75k) — Dr. Steve
-  Bagley on what a thread actually is and what the OS has to track for it, versus a process.
+- G. Amdahl, "Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities", AFIPS 1967.
+- J. Gustafson, "Reevaluating Amdahl's Law", *Communications of the ACM* 31(5), 1988.
+- Hennessy and Patterson, *Computer Architecture: A Quantitative Approach*, chapter 1 (power and energy, dynamic power) and chapter 5 (multiprocessors).
+- D. Tullsen, S. Eggers, H. Levy, "Simultaneous Multithreading: Maximizing On-Chip Parallelism", ISCA 1995.
 
 ## Related Pages
 
-- [Superscalar & Out-of-Order Execution](./superscalar-and-out-of-order-execution.md)
-- [Memory Hierarchy & RAM](../memory-hierarchy/the-memory-hierarchy.md) — cache coherence protocols referenced above.
-- [Operating Systems](/knowledge-base/docs/computer-science/operating-systems) — how the OS scheduler assigns threads to cores.
-- [Memory Ordering and Consistency](./memory-ordering-and-consistency.md) and
-  [Atomic Operations in Hardware](./atomic-operations-in-hardware.md) — what lets these cores share
-  memory safely.
-- [Cache Coherence and MESI](../memory-hierarchy/cache-coherence-and-mesi.md) and
-  [NUMA and Memory Topology](../memory-hierarchy/numa-and-memory-topology.md) — the coherence
-  protocol behind the picture above, and what happens once cores stop sharing one memory controller.
+- [Why Memory Reordering Happens](./memory-ordering/why-reordering-happens.md): what cores sharing memory can observe about each other.
+- [Atomic Operations in Hardware](./atomic-operations-in-hardware.md): how cores update shared data safely.
+- [Processes and Threads](../operating-systems/processes-and-threads.md): how the OS puts threads on cores.
