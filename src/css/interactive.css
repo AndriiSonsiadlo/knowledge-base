@@ -282,10 +282,13 @@
   transition: background-color 0.25s;
 }
 
-.kb-tr__line code {
+:is([data-theme="light"], [data-theme="dark"]) .markdown .kb-tr__line code,
+.kb-tr .kb-tr__line code {
   padding: 0;
   border: 0;
+  border-radius: 0;
   background: none;
+  color: inherit;
   font-size: 0.8rem;
   line-height: 1.7;
 }
@@ -321,10 +324,19 @@
 }
 
 .kb-tr__track--column .kb-tr__index {
+  grid-column: 1;
+  grid-row: 1;
   justify-self: end;
 }
 
+.kb-tr__track--column .kb-tr__value {
+  grid-column: 2;
+  grid-row: 1;
+}
+
 .kb-tr__track--column .kb-tr__mark {
+  grid-column: 3;
+  grid-row: 1;
   justify-self: start;
 }
 
