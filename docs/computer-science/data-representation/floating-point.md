@@ -19,6 +19,7 @@ export const f32bits = (x) => {
 };
 
 export const exact = (x) => {
+  if (Object.is(x, -0)) return "-0";
   if (!Number.isFinite(x) || x === 0) return String(x);
   return x.toPrecision(25).replace(/0+(e|$)/, "$1").replace(/\.(e|$)/, "$1");
 };
@@ -62,7 +63,7 @@ exploits this.
 
 | Format (C/C++ type on mainstream platforms) | Total | Sign | Exponent | Fraction | Bias | Significand precision | Decimal digits that survive a round trip |
 |---|---|---|---|---|---|---|---|
-| binary16 (`_Float16`, `std::float16_t`) | 16 | 1 | 5 | 10 | 15 | 11 bits | 3 |
+| binary16 (`_Float16` in C23 Annex H, `std::float16_t` in C++23, both optional) | 16 | 1 | 5 | 10 | 15 | 11 bits | 3 |
 | binary32 (`float`) | 32 | 1 | 8 | 23 | 127 | 24 bits | 6 (`FLT_DIG`) |
 | binary64 (`double`) | 64 | 1 | 11 | 52 | 1023 | 53 bits | 15 (`DBL_DIG`) |
 
@@ -216,10 +217,10 @@ doubles each time the exponent goes up by one. Near 1.0 the gap is 2⁻²³ ≈ 
         <p className="kb-sim__note">Values from 2^{e} = {exact(2 ** e)} up to 2^{e + 1}</p>
         <div className="kb-sim__big">gap = 2^{e - 23} = {exact(gap)}</div>
         <SimBars items={[
-          { label: "values (log₂)", value: e + 21, max: 62, format: () => `2^${e}` },
-          { label: "gap (log₂)", value: e - 23 + 44, max: 62, highlight: true, format: () => `2^${e - 23}` },
+          { label: "gap (log₂)", value: e - 23 + 43, max: 60, highlight: true, format: () => `2^${e - 23}` },
+          { label: "gap ÷ value", value: 1, max: 1, format: () => "2^−23, always" },
         ]} />
-        <p className="kb-sim__note">{gap >= 1 ? `Not every integer in this range is a float: only multiples of ${exact(gap)}.` : "Both bars move together: the gap is always 2^−23 of the value, so relative precision is constant."}</p>
+        <p className="kb-sim__note">{gap >= 1 ? `Not every integer in this range is a float: only multiples of ${exact(gap)}.` : "The absolute gap grows with the exponent while the relative gap stays at 2^−23: precision is proportional to size."}</p>
       </div>
     );
   }}
@@ -255,7 +256,7 @@ the nearest representable value. The errors come from the rounding, and from acc
 
 <Recall
   invariant="value = (−1)^s × 1.f × 2^(e − bias); exponent all zeros means zero or subnormal, all ones means infinity or NaN. Each basic operation is correctly rounded."
-  costs={[["binary32 (float)", "1 + 8 + 23 bits, bias 127, ~7 digits"], ["binary64 (double)", "1 + 11 + 52 bits, bias 1023, ~16 digits"], ["Gap near x (double)", "about x × 2^−52"]]}
+  costs={[["binary32 (float)", "1 + 8 + 23 bits, bias 127, 6-9 significant digits"], ["binary64 (double)", "1 + 11 + 52 bits, bias 1023, 15-17 significant digits"], ["Gap near x (double)", "about x × 2^−52"]]}
   reachFor="Explaining surprising numeric results, choosing between float and double, writing a tolerance comparison."
   trap="0.1 is not stored as 0.1: test floats with a relative tolerance, never with ==." />
 
