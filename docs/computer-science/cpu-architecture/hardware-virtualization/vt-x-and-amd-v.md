@@ -60,7 +60,7 @@ flags saying which events exit.
 On Intel, `CPUID` in non-root mode always exits (SDM Vol. 3C lists it as unconditional). Pick an
 event and follow it; the timeline shows which world owns the CPU.
 
-<Simulator title="Who handles each guest event" accent="blue" caption="Typical configuration of a KVM-style hypervisor on Intel VT-x. Exit behaviour from SDM Vol. 3C chapter on VMX non-root operation; 'typical' columns describe common hypervisor practice, not fixed hardware rules." params={[
+<Simulator title="Who handles each guest event" accent="blue" caption="Typical configuration of a KVM-style hypervisor on Intel VT-x. Exit behaviour from SDM Vol. 3C chapter on VMX non-root operation; the hypervisor actions describe common practice, not fixed hardware rules. Chips are numbered in time order." params={[
   { id: "ev", label: "Guest event", value: "cpuid", options: [
     { value: "add", label: "add rax, rbx" },
     { value: "cli", label: "cli in guest ring 0" },
@@ -84,7 +84,7 @@ event and follow it; the timeline shows which world owns the CPU.
       <div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem", marginBottom: "0.75rem" }}>
           {steps.map((s, i) => (
-            <span key={i} style={{ padding: "0.2rem 0.5rem", borderRadius: "6px", border: "1px solid var(--kb-dg-stroke)", fontSize: "0.8rem", background: s === "Guest" ? "transparent" : "var(--kb-dg-accent)", color: s === "Guest" ? "var(--kb-dg-text)" : "var(--kb-dg-bg)" }}>{s}</span>
+            <span key={i} style={{ padding: "0.2rem 0.5rem", borderRadius: "6px", border: "1px solid var(--kb-dg-stroke)", fontSize: "0.8rem", background: s === "Guest" ? "transparent" : "var(--kb-dg-accent)", color: s === "Guest" ? "var(--kb-dg-text)" : "var(--kb-dg-bg)" }}>{i + 1}. {s}</span>
           ))}
         </div>
         <p style={{ margin: "0 0 0.25rem" }}><strong>{E[0] ? "VM exit." : "Runs natively."}</strong> {E[1]}</p>
@@ -97,7 +97,8 @@ event and follow it; the timeline shows which world owns the CPU.
 ## Why exits are what matters
 
 An exit is a world switch: dozens of state fields saved and loaded, different page tables, the
-pipeline drained. Intel describes one transition as costing "hundreds or thousands of cycles", and
+pipeline drained. An Intel tuning article characterizes one transition, approximately, as costing
+"hundreds or thousands of cycles" (no specific microarchitecture given), and
 the hypervisor's handler runs on top of that. Mitigations for speculative-execution attacks added
 more work per transition. So most later virtualization features exist to **avoid** exits rather
 than speed them up:
@@ -137,10 +138,10 @@ Host Extensions, Armv8.1) lets a host kernel such as Linux with KVM run at EL2 d
 ## References
 
 - Intel SDM Vol. 3C, chapters on VMX: VMCS layout, VM entry and exit, exit reasons, instructions that cause exits unconditionally.
-- AMD64 Architecture Programmer's Manual Vol. 2, chapter "Secure Virtual Machine": VMCB, `VMRUN`, intercepts.
+- [AMD64 Architecture Programmer's Manual](https://www.amd.com/en/support/tech-docs/amd64-architecture-programmers-manual-volumes-1-5) Vol. 2, chapter "Secure Virtual Machine": VMCB, `VMRUN`, intercepts.
 - Intel, ["Improving Performance of VM Workloads by Optimizing Poll Time"](https://www.intel.com/content/www/us/en/developer/articles/technical/improving-performance-vm-workloads-opt-poll-time.html): the "hundreds or thousands of cycles" figure.
 - K. Adams and O. Agesen, ["A Comparison of Software and Hardware Techniques for x86 Virtualization"](https://dl.acm.org/doi/10.1145/1168857.1168860), ASPLOS 2006.
-- Arm Architecture Reference Manual for A-profile: EL2, stage 2 translation, VHE.
+- Arm, [Arm Architecture Reference Manual for A-profile architecture](https://developer.arm.com/documentation/ddi0487/latest): EL2, stage 2 translation, VHE.
 
 ## Related Pages
 

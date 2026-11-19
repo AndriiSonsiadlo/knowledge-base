@@ -79,14 +79,14 @@ see what each load returns.
     const both = r1 === 0 && r2 === 0;
     return (
       <div>
-        <table style={{ fontSize: "0.9rem" }}>
+        <div style={{ overflowX: "auto" }}><table style={{ fontSize: "0.9rem", display: "table", width: "100%" }}>
           <thead><tr><th>Step</th><th>Core 0</th><th>Core 1</th></tr></thead>
           <tbody>
             <tr><td>1</td><td><code>x = 1</code> into store buffer</td><td><code>y = 1</code> into store buffer</td></tr>
             {f && <tr><td>2</td><td>fence: wait until x = 1 drains</td><td>fence: wait until y = 1 drains</td></tr>}
             <tr><td>{f ? 3 : 2}</td><td><code>r1 = y</code> reads <strong>{r1}</strong>{!f && (d1 === "early" ? " (y drained already)" : " (y still in Core 1's buffer)")}</td><td><code>r2 = x</code> reads <strong>{r2}</strong>{!f && (d0 === "early" ? " (x drained already)" : " (x still in Core 0's buffer)")}</td></tr>
           </tbody>
-        </table>
+        </table></div>
         <p style={{ margin: "0.75rem 0 0" }}>
           Outcome <code>r1 = {r1}, r2 = {r2}</code>: {both ? <strong>impossible under sequential consistency, but produced by store buffers.</strong> : "also possible under sequential consistency."}
         </p>

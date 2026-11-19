@@ -24,8 +24,9 @@ TLB miss: the two-dimensional page walk this page counts out.
 - Host tables: **guest-physical → host-physical (HPA)**, owned by the hypervisor.
 
 **Shadow page tables** were the software answer: the hypervisor write-protects the guest's tables,
-traps every update, and keeps a merged GVA → HPA table for the real MMU. Correct, but every guest
-page-table write is a VM exit.
+traps updates, and keeps a merged GVA → HPA table for the real MMU. Correct, but most guest
+page-table writes cause a VM exit (write-protect faults); hypervisors reduce this by letting shadows
+go out of sync and resynchronizing in batches.
 
 **Nested paging** does both in hardware: Intel **EPT** (Extended Page Tables), AMD **NPT** (Nested
 Page Tables, also RVI), Arm **stage-2 translation**. The guest edits its own tables freely; the MMU
@@ -121,8 +122,8 @@ with large host pages is one of the most effective VM performance settings.
 ## References
 
 - R. Bhargava, B. Serebrin, F. Spadini, S. Manne, ["Accelerating Two-Dimensional Page Walks for Virtualized Systems"](https://dl.acm.org/doi/10.1145/1346281.1346286), ASPLOS 2008.
-- Intel SDM Vol. 3C, chapter "VMX Support for Address Translation": EPT.
-- AMD64 Architecture Programmer's Manual Vol. 2, "Nested Paging".
+- Intel SDM Vol. 3C, chapter 29 "VMX Support for Address Translation": EPT.
+- [AMD64 Architecture Programmer's Manual](https://www.amd.com/en/support/tech-docs/amd64-architecture-programmers-manual-volumes-1-5) Vol. 2, section 15.25 "Nested Paging".
 
 ## Related Pages
 

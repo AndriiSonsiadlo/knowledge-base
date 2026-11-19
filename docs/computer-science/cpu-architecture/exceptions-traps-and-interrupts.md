@@ -48,7 +48,7 @@ Pick an event and see what the CPU does with it:
 ]}>
   {({ e }) => {
     const E = {
-      pf: ["Fault", "14 (#PF)", "yes: present/write/user bits; faulting address in CR2", "the faulting load", "Kernel maps the page; the load re-executes and succeeds."],
+      pf: ["Fault", "14 (#PF)", "yes: present, write and user bits; the faulting address goes in CR2", "the faulting load", "Kernel maps the page; the load re-executes and succeeds."],
       gp: ["Fault", "13 (#GP)", "yes (0 here)", "the hlt", "Privileged instruction at CPL 3. Kernel typically kills the process (SIGSEGV on Linux)."],
       de: ["Fault", "0 (#DE)", "no", "the div", "Kernel delivers SIGFPE on Linux; re-running would fault again."],
       bp: ["Trap", "3 (#BP)", "no", "the instruction after int3", "Debugger takes over; it rewinds RIP by one byte to restore the original instruction."],
@@ -57,9 +57,9 @@ Pick an event and see what the CPU does with it:
     }[e];
     const rows = [["Class", E[0]], ["Vector", E[1]], ["Error code pushed", E[2]], ["Saved RIP points at", E[3]], ["Afterwards", E[4]]];
     return (
-      <table style={{ fontSize: "0.9rem" }}>
-        <tbody>{rows.map(([k, v]) => <tr key={k}><th style={{ textAlign: "left", whiteSpace: "nowrap" }}>{k}</th><td>{v}</td></tr>)}</tbody>
-      </table>
+      <div style={{ overflowX: "auto" }}><table style={{ fontSize: "0.9rem", display: "table", width: "100%" }}>
+        <tbody>{rows.map(([k, v]) => <tr key={k}><th style={{ textAlign: "left", width: "35%" }}>{k}</th><td style={{ overflowWrap: "anywhere" }}>{v}</td></tr>)}</tbody>
+      </table></div>
     );
   }}
 </Simulator>

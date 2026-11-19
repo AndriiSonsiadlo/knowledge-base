@@ -106,7 +106,7 @@ happened, nothing after it did.
 
 ## Worked example: a cache miss, hidden
 
-The trace below follows five instructions through a ROB. The load misses the cache; for the example
+The trace below follows five instructions (I1 to I5, listed in the code block) through a ROB; the label under a cell marks the ROB head. The load misses the cache; for the example
 it takes 4 cycles and everything else takes 1 (illustrative latencies, not any chip's).
 
 ```text
@@ -118,14 +118,14 @@ I5: sub  x9, x4, x2     # needs I3 and I2
 ```
 
 <Trace title="Reorder buffer, cycle by cycle" accent="violet" speed={1600} frames={[
-  { cells: ["I1 ld", "I2 add", "I3 mul", "I4 add", "I5 sub"], marks: { 0: "head" }, note: "Cycle 0: all five renamed and in the ROB, in program order. Highlighted = executing, solid = complete." },
+  { cells: ["I1", "I2", "I3", "I4", "I5"], marks: { 0: "head" }, note: "Cycle 0: I1 to I5 are the five instructions listed above, all renamed and in the ROB, in program order. Highlighted = executing, solid = complete." },
   { active: [0, 2, 3], note: "Cycle 1: I1 starts its load (miss). I3 and I4 have their inputs and run now, past the stalled I2. An in-order core would be stuck behind I1." },
   { active: [0], done: [2, 3], note: "Cycle 2: I3 and I4 complete. They cannot retire: I1 at the head is not done. I2 and I5 wait for inputs." },
   { active: [0], done: [2, 3], note: "Cycle 3: still waiting on memory. Completed results sit in physical registers, invisible to software." },
   { done: [0, 2, 3], note: "Cycle 4: the load returns. I1 is complete and at the head." },
-  { cells: ["I2 add", "I3 mul", "I4 add", "I5 sub"], marks: { 0: "head" }, active: [0], done: [1, 2], note: "Cycle 5: I1 retires (x1 becomes official). I2 now has x1 and executes." },
-  { cells: ["I5 sub"], marks: { 0: "head" }, active: [0], note: "Cycle 6: I2 completes; I2, I3, I4 retire together in order. I5 has both inputs and executes." },
-  { cells: ["I5 sub"], marks: { 0: "head" }, done: [0], note: "Cycle 7: I5 completes and will retire next cycle. Total 7 cycles; in order, I3 and I4 would have run only after I2." },
+  { cells: ["I2", "I3", "I4", "I5"], marks: { 0: "head" }, active: [0], done: [1, 2], note: "Cycle 5: I1 retires (x1 becomes official). I2 now has x1 and executes." },
+  { cells: ["I5"], marks: { 0: "head" }, active: [0], note: "Cycle 6: I2 completes; I2, I3, I4 retire together in order. I5 has both inputs and executes." },
+  { cells: ["I5"], marks: { 0: "head" }, done: [0], note: "Cycle 7: I5 completes and will retire next cycle. Total 7 cycles; in order, I3 and I4 would have run only after I2." },
 ]} />
 
 The work of I3 and I4 was done while the load was outstanding: the miss latency was **hidden**

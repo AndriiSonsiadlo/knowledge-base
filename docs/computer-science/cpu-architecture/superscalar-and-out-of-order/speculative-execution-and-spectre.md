@@ -101,8 +101,10 @@ variants affected processors from all major vendors.
   branch resolves: Intel and AMD document `lfence` for this; Arm defines `CSDB` and `SB`. The Linux
   kernel's `array_index_nospec()` instead clamps the index with a branch-free mask, so even the
   wrong path reads in bounds.
-- **Indirect branches.** Retpoline (a return-trampoline sequence from Google) and hardware controls
-  such as Intel's IBRS/eIBRS stop attacker training of the BTB from affecting the victim.
+- **Indirect branches.** Retpoline (a Google-devised sequence) stops the victim's indirect branches
+  from being predicted through the BTB at all: it turns each into a return, predicted from the return
+  stack buffer, which the attacker cannot train. Hardware controls such as Intel's IBRS/eIBRS instead
+  keep predictions trained in a less privileged context from steering more privileged code.
 - **Kernel page-table isolation (KPTI).** Against Meltdown: kernel memory is not mapped at all while
   user code runs, so a transient read has nothing to read.
 - **Hardware fixes.** Newer cores fix Meltdown in silicon. Spectre v1 is not fixed in general: it is
@@ -132,10 +134,10 @@ The kernel side (how Linux reports and selects mitigations) lives in the Linux s
 ## References
 
 - P. Kocher et al., ["Spectre Attacks: Exploiting Speculative Execution"](https://spectreattack.com/spectre.pdf), IEEE S&P 2019.
-- M. Lipp et al., "Meltdown: Reading Kernel Memory from User Space", USENIX Security 2018.
+- M. Lipp et al., ["Meltdown: Reading Kernel Memory from User Space"](https://meltdownattack.com/meltdown.pdf), USENIX Security 2018.
 - Intel, "Analysis of Speculative Execution Side Channels" white paper (2018): `lfence` as a speculation barrier, IBRS.
-- Arm, Architecture Reference Manual for A-profile: `CSDB` and `SB` instructions.
-- Linux kernel documentation, `Documentation/admin-guide/hw-vuln/spectre.rst`.
+- Arm, [Architecture Reference Manual for A-profile](https://developer.arm.com/documentation/ddi0487/latest): `CSDB` and `SB` instructions.
+- Linux kernel documentation, [Spectre side channels](https://docs.kernel.org/admin-guide/hw-vuln/spectre.html) (`Documentation/admin-guide/hw-vuln/spectre.rst`).
 - Computerphile, [Spectre and Meltdown](https://www.youtube.com/watch?v=I5mRwzVvFGE).
 
 ## Related Pages

@@ -72,8 +72,10 @@ Privileged x86-64 instructions include:
 
 ## Crossing the boundary
 
-No instruction lets ring 3 simply set CPL to 0. Execution enters ring 0 in only three ways, and in
-each the *kernel* chose the destination in advance:
+No instruction lets ring 3 simply set CPL to 0. On 64-bit Linux, execution enters ring 0 in three
+ways, and in each the *kernel* chose the destination in advance. (x86 also defines call gates and
+`sysenter`; 64-bit Linux does not use call gates, and `sysenter` is only a 32-bit compatibility
+entry. Both also land at kernel-chosen addresses.)
 
 <Diagram title="Ways in and out of the kernel" accent="violet" caption="User code can cause a crossing but never choose where it lands: the IDT and the IA32_LSTAR MSR are writable only at CPL 0.">
   <DiagramNode icon="user" title="Ring 3: user code" />

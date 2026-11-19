@@ -77,17 +77,17 @@ publish pattern: write data, then set a flag; the reader checks the flag, then r
 ]}>
   {({ test, model }) => {
     const T = {
-      sb: { c0: ["x = 1", "r1 = y"], c1: ["y = 1", "r2 = x"], out: "r1 = 0, r2 = 0", why: { sc: "One store comes first in the single order, so the other core's load sees it.", tso: "Allowed: each load passes its core's buffered store (rule 4).", arm: "Allowed: store-load reordering is permitted." }, ok: { sc: false, tso: true, arm: true } },
-      mp: { c0: ["data = 1", "flag = 1"], c1: ["r1 = flag", "r2 = data"], out: "r1 = 1, r2 = 0", why: { sc: "Seeing flag = 1 means data = 1 already happened.", tso: "Forbidden: stores stay in order (FIFO buffer) and loads stay in order.", arm: "Allowed: the two stores, or the two loads, may be reordered. The reader sees the flag but stale data." }, ok: { sc: false, tso: false, arm: true } },
-      lb: { c0: ["r1 = x", "y = 1"], c1: ["r2 = y", "x = 1"], out: "r1 = 1, r2 = 1", why: { sc: "Each load comes before its core's store, so both cannot see the other's store.", tso: "Forbidden: a store is never reordered before an older load.", arm: "Allowed by the architecture: a load may be reordered after a later store." }, ok: { sc: false, tso: false, arm: true } },
+      sb: { c0: ["x = 1", "r1 = y"], c1: ["y = 1", "r2 = x"], out: "r1 = 0, r2 = 0", why: { sc: "One store comes first in the single order, so the other core's load sees it.", tso: "Each load passes its core's buffered store (rule 4).", arm: "Store-load reordering is permitted." }, ok: { sc: false, tso: true, arm: true } },
+      mp: { c0: ["data = 1", "flag = 1"], c1: ["r1 = flag", "r2 = data"], out: "r1 = 1, r2 = 0", why: { sc: "Seeing flag = 1 means data = 1 already happened.", tso: "Stores stay in order (FIFO buffer) and loads stay in order.", arm: "The two stores, or the two loads, may be reordered. The reader sees the flag but stale data." }, ok: { sc: false, tso: false, arm: true } },
+      lb: { c0: ["r1 = x", "y = 1"], c1: ["r2 = y", "x = 1"], out: "r1 = 1, r2 = 1", why: { sc: "Each load comes before its core's store, so both cannot see the other's store.", tso: "A store is never reordered before an older load.", arm: "Permitted by the architecture: a load may be reordered after a later store. Rarely or never observed on current implementations, so do not expect to reproduce it the way SB reproduces." }, ok: { sc: false, tso: false, arm: true } },
     }[test];
     return (
       <div>
-        <table style={{ fontSize: "0.9rem" }}>
+        <div style={{ overflowX: "auto" }}><table style={{ fontSize: "0.9rem", display: "table", width: "100%" }}>
           <thead><tr><th>Core 0</th><th>Core 1</th></tr></thead>
           <tbody>{[0, 1].map((i) => <tr key={i}><td><code>{T.c0[i]}</code></td><td><code>{T.c1[i]}</code></td></tr>)}</tbody>
-        </table>
-        <p style={{ margin: "0.75rem 0 0.25rem" }}>Outcome in question: <code>{T.out}</code></p>
+        </table></div>
+        <p style={{ margin: "0.75rem 0 0.25rem" }}>Outcome in question: <code style={{ whiteSpace: "nowrap" }}>{T.out}</code></p>
         <p style={{ margin: 0 }}><strong>{T.ok[model] ? "Allowed." : "Forbidden."}</strong> {T.why[model]}</p>
       </div>
     );
@@ -148,7 +148,7 @@ compiles to.
 
 ## Recall
 
-<Arrange title="Match each litmus outcome to the weakest model that forbids it" slots={["SB: r1 = 0, r2 = 0", "MP: flag seen, stale data", "LB: both loads see the later stores"]} items={["Only sequential consistency", "x86-64 TSO already forbids it", "TSO forbids it; AArch64 allows it"]} />
+<Arrange title="Match each litmus outcome to where it can occur" slots={["SB: r1 = 0, r2 = 0", "MP: flag seen, stale data", "LB: both loads see the later stores"]} items={["Allowed on TSO and AArch64", "Forbidden on TSO; allowed on AArch64 (stores or loads reordered)", "Forbidden on TSO; allowed by the AArch64 architecture (load reordered after a later store)"]} />
 
 <Recall
   invariant="x86-TSO keeps every order except store-then-load. AArch64 keeps none by default; dependencies, barriers and acquire/release add order back."

@@ -85,7 +85,7 @@ guest, so passthrough no longer means one device per VM.
 
 - Intel, *Virtualization Technology for Directed I/O Architecture Specification* (VT-d).
 - AMD, *AMD I/O Virtualization Technology (IOMMU) Specification*.
-- OASIS, *Virtual I/O Device (VIRTIO) Specification*.
+- OASIS, [*Virtual I/O Device (VIRTIO) Specification* v1.2](https://docs.oasis-open.org/virtio/virtio/v1.2/virtio-v1.2.html).
 - PCI-SIG, *Single Root I/O Virtualization and Sharing Specification*.
 
 ## Related Pages
