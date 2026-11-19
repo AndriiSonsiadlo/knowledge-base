@@ -1,189 +1,173 @@
 ---
 id: exceptions-traps-and-interrupts
 title: "Exceptions, Traps, and Interrupts"
-sidebar_label: "Exceptions and traps"
+sidebar_label: "Exceptions and Interrupts"
 sidebar_position: 8
-tags: [computer-science, cpu-architecture, interrupts]
-draft: false
+tags: [computer-science, cpu-architecture, interrupts, exceptions]
 ---
 
 # Exceptions, Traps, and Interrupts
 
-A CPU executing a stream of instructions needs a way to stop doing that and run something else.
-There are only two reasons that ever happens: the instruction it is currently executing cannot
-complete, or the world outside the CPU wants attention. Those two reasons behave completely
-differently — one is a property of the instruction stream itself, the other has nothing to do with
-it and can happen at any point — and conflating them is the source of most confusion about how
-kernels handle control transfers. [Privilege Levels and Protection](./privilege-levels-and-protection.md)
-covers *what* a ring-3 → ring-0 crossing can reach; this page covers the three specific mechanisms
-that trigger one and the vocabulary for talking about them precisely.
+A CPU running a program needs a way to stop and run something else. There are only two reasons:
+the current instruction cannot complete (it touched an unmapped page, divided by zero, asked for the
+kernel), or something outside the CPU wants attention (a timer fired, a packet arrived). Both use the
+same hardware mechanism: look up a handler in a table the kernel controls, save just enough state to
+come back, and jump. This page explains that mechanism, the vocabulary for its variants (fault,
+trap, abort, interrupt), and why the difference between a fault and a trap is what makes demand
+paging possible.
+
+**Prerequisites:** [The Fetch-Decode-Execute Cycle](./fetch-decode-execute-cycle.md),
+[Privilege Levels and Protection](./privilege-levels-and-protection.md),
+[Out-of-Order Execution](./superscalar-and-out-of-order/out-of-order-execution.md) (for precise exceptions).
 
 ## The taxonomy
 
-| Kind | Synchronous? | Re-executable? | Source | x86-64 example |
-|---|---|---|---|---|
-| **Fault** | Synchronous | Yes — the faulting instruction re-executes after the handler returns | The instruction itself, detected before it completes | Page fault (`#PF`), general-protection fault (`#GP`) |
-| **Trap** | Synchronous | No — the *next* instruction runs after the handler | The instruction itself, detected as it completes | Breakpoint (`#BP` / `INT3`), syscall via `INT 0x80` |
-| **Abort** | Synchronous | No, and usually fatal — the machine's state may not be recoverable | The instruction, or the machine, in a way too severe to characterize precisely | Machine-check exception (`#MC`), double fault (`#DF`) |
-| **Interrupt** | Asynchronous | N/A — unrelated to the currently executing instruction | External hardware | Device IRQ (timer, disk, NIC) |
-| **NMI** | Asynchronous | N/A | External hardware, but unmaskable | Non-maskable interrupt (watchdog, hardware error reporting) |
+The first split is whether the event is caused by the instruction stream (**synchronous**, an
+**exception**) or arrives from outside regardless of what is executing (**asynchronous**, an
+**interrupt**). Intel SDM Vol. 3A chapter 6 then splits exceptions by *when* they are reported:
 
-Intel's own manuals group faults, traps, and aborts under one umbrella term, "exceptions," precisely
-because all three are synchronous — triggered by, and attributed to, a specific instruction. An
-interrupt is not: it can land between any two instructions, and the CPU does not ask whether the
-instruction it just finished had anything to do with it. That's the real dividing line, and it's why
-the opening framing — "the current instruction can't proceed" versus "something external wants
-attention" — maps directly onto "exception" versus "interrupt." NMI is an interrupt in every
-practical sense (asynchronous, external) but gets its own row because it defeats the one thing that
-normally makes interrupts governable: it cannot be masked (see below).
+| Kind | Cause | Saved RIP points at | Example (x86-64 vector) |
+|---|---|---|---|
+| **Fault** | Instruction cannot complete; detected before it takes effect | The faulting instruction: it re-runs after the handler | Page fault `#PF` (14), general protection `#GP` (13) |
+| **Trap** | Instruction completed and requested or caused the event | The next instruction | Breakpoint `#BP` (3), from `int3` |
+| **Abort** | Severe error; state may not be restartable | Not reliable | Double fault `#DF` (8), machine check `#MC` (18) |
+| **Interrupt** | External device, via the interrupt controller | The next instruction not yet executed | Timer, disk, NIC (vectors 32 to 255) |
+| **NMI** | External, cannot be masked by IF | The next instruction | Vector 2: watchdogs, hardware error reports |
 
-The fault/trap distinction inside "exception" is entirely about *when* the vector fires relative to
-the instruction that caused it. A fault is raised *before* the instruction retires — the CPU detects
-the problem while trying to execute it, backs out, and hands control to the handler with `RIP`
-pointing at the instruction that failed. A trap is raised *after* the instruction retires — `INT3`
-executes successfully (it's a valid one-byte opcode), and only then does control transfer to the
-handler, with `RIP` already pointing past it. This is not a minor bookkeeping detail; it is the entire
-reason a page fault can be *repaired*.
+Pick an event and see what the CPU does with it:
 
-## What "precise" means, and why it matters
+<Simulator title="What happens on each event (x86-64)" accent="amber" caption="Vector numbers, error codes and fault/trap classes from Intel SDM Vol. 3A, chapter 6 (exception and interrupt reference). The 64-bit mode frame always includes SS and RSP." params={[
+  { id: "e", label: "Event", value: "pf", options: [
+    { value: "pf", label: "Load from a page not in memory" },
+    { value: "gp", label: "User code executes hlt" },
+    { value: "de", label: "Integer divide by zero" },
+    { value: "bp", label: "int3 (debugger breakpoint)" },
+    { value: "irq", label: "Timer interrupt" },
+    { value: "irqmasked", label: "Timer interrupt while IF = 0" },
+  ] },
+]}>
+  {({ e }) => {
+    const E = {
+      pf: ["Fault", "14 (#PF)", "yes: present/write/user bits; faulting address in CR2", "the faulting load", "Kernel maps the page; the load re-executes and succeeds."],
+      gp: ["Fault", "13 (#GP)", "yes (0 here)", "the hlt", "Privileged instruction at CPL 3. Kernel typically kills the process (SIGSEGV on Linux)."],
+      de: ["Fault", "0 (#DE)", "no", "the div", "Kernel delivers SIGFPE on Linux; re-running would fault again."],
+      bp: ["Trap", "3 (#BP)", "no", "the instruction after int3", "Debugger takes over; it rewinds RIP by one byte to restore the original instruction."],
+      irq: ["Interrupt", "32 to 255 (chosen by the OS)", "no", "the next instruction to run", "Handler acknowledges the controller, runs, returns. The program never notices."],
+      irqmasked: ["Interrupt (pending)", "not delivered yet", "-", "-", "IF = 0 delays the interrupt; the controller holds it until IF is set again. Delayed, not lost."],
+    }[e];
+    const rows = [["Class", E[0]], ["Vector", E[1]], ["Error code pushed", E[2]], ["Saved RIP points at", E[3]], ["Afterwards", E[4]]];
+    return (
+      <table style={{ fontSize: "0.9rem" }}>
+        <tbody>{rows.map(([k, v]) => <tr key={k}><th style={{ textAlign: "left", whiteSpace: "nowrap" }}>{k}</th><td>{v}</td></tr>)}</tbody>
+      </table>
+    );
+  }}
+</Simulator>
 
-Modern x86-64 and arm64 cores execute out of order: instructions issue, execute, and complete in
-whatever sequence the execution units and their dependencies allow, not the program order the compiler
-wrote. Despite that, when an exception fires, the CPU is contractually obligated to present
-**architectural state as if every instruction before the faulting one had completed, in order, and
-none after it had started** — regardless of what the out-of-order machinery actually did internally.
-This is a *precise exception*. Achieving it on a superscalar, out-of-order core is expensive: the CPU
-has to track which in-flight instructions are still "before" the fault in program order, complete or
-discard them accordingly, and only then commit to the architecturally visible state the handler sees.
-Older or simpler designs (and some early RISC pipelines) shipped *imprecise* exceptions, where the
-saved state didn't cleanly correspond to any single point in the program — and every general-purpose
-CPU you'll encounter today pays the cost to avoid that.
+## Precise exceptions
 
-The payoff for that cost is what makes an entire class of kernel mechanism possible: if the hardware
-guarantees the machine looks exactly as it did the instant before the faulting instruction ran, a
-fault handler can inspect the problem, *fix it*, and simply let that same instruction run again — and
-because nothing before it is disturbed and nothing after it has started, re-running it is
-indistinguishable from it having succeeded the first time. This is the entire mechanism behind demand
-paging: a load or store to a page that isn't resident raises `#PF`, the kernel maps in a physical
-page, and `IRET` re-executes the faulting instruction, which now succeeds because the page is there.
-Neither the compiler nor the running program is ever aware a fault happened. Without precise exceptions
-this trick doesn't work — the handler would have no reliable way to know exactly which instruction to
-retry or what state to retry it in.
+An [out-of-order core](./superscalar-and-out-of-order/out-of-order-execution.md) has many
+instructions in flight. When one faults, the CPU reports the fault only when that instruction reaches
+the head of the reorder buffer, then discards everything younger. The handler therefore sees a
+**precise** state: every earlier instruction completed, the faulting one and everything after it did
+not. This guarantee is what lets a handler fix the cause and simply re-run the instruction, which
+is the whole of demand paging: a load from a non-resident page faults, the kernel brings the page in,
+`iretq` re-executes the load, and the program never knows.
 
-## Vectoring: how the CPU finds the handler
+## Vectoring: how the handler is found
 
-Every fault, trap, abort, interrupt, and NMI is identified by a small integer, the **vector number**,
-which the CPU uses to index a table of handler addresses rather than searching or asking software
-where to go. On x86-64 that table is the **Interrupt Descriptor Table (IDT)**: up to 256 entries,
-located in memory by the **`IDTR`** register (loaded only by the privileged `LIDT` instruction — see
-[Privilege Levels and Protection](./privilege-levels-and-protection.md) on why that matters). Vectors
-0–31 are architecturally reserved for CPU-defined exceptions (0 = `#DE` divide error, 13 = `#GP`,
-14 = `#PF`, and so on); 32 and above are available for externally-generated interrupts, which is why
-Linux and other kernels remap the legacy PIC/APIC IRQ lines up into that range.
+Every event has a small integer, its **vector**. On x86-64 the vector indexes the **Interrupt
+Descriptor Table (IDT)**, up to 256 gate descriptors, whose address is in the `IDTR` register loaded
+by the privileged `lidt` instruction. Vectors 0 to 31 are reserved for CPU exceptions; 32 to 255 are
+free for interrupts.
 
-On an exception or interrupt, the CPU does, in hardware, in order:
+<Diagram flow title="Delivering a page fault from user mode" accent="amber" caption="User code decides that an event happens, never where control lands: the destination comes from a table only the kernel can write.">
+  <DiagramNode icon="user" title="User code: mov rax, [rbx]">Page not present: fault detected at retirement.</DiagramNode>
+  <DiagramArrow label="vector 14" />
+  <DiagramNode icon="library" title="IDT entry 14" accent>Handler address, target code segment, gate type.</DiagramNode>
+  <DiagramArrow label="CPL 3 to 0: load kernel stack pointer from the TSS" />
+  <DiagramNode icon="layers" title="Push frame on kernel stack">SS, RSP, RFLAGS, CS, RIP, then the error code.</DiagramNode>
+  <DiagramArrow label="jump" />
+  <DiagramNode icon="shield" title="Kernel handler">Saves remaining registers itself, fixes the page, iretq.</DiagramNode>
+</Diagram>
 
-1. Determines the vector number (fixed for a CPU-defined exception; delivered by the interrupt
-   controller for an external interrupt).
-2. Indexes the IDT with it to get a gate descriptor — the handler's code segment and entry point,
-   and the privilege level required to reach it.
-3. If the transfer crosses privilege levels (ring 3 → ring 0, the common case), switches to the
-   kernel stack for the current privilege level (found via the Task State Segment) and pushes the
-   hardware exception frame described below onto it.
-4. Loads `CS:RIP` from the gate descriptor and begins executing the handler at ring 0.
+The hardware saves only that small frame. General-purpose and vector registers are saved by the
+kernel's entry code. `iretq` pops the frame and resumes at the saved RIP: the faulting instruction
+for a fault, the next one for a trap or interrupt.
 
-The handler address comes entirely out of a table that only privileged code could have populated.
-That is what makes the boundary hold: user code chooses *that* a trap happens (executing `INT3`,
-faulting on a bad access) but never chooses *where* it lands.
+System calls on x86-64 normally use the `syscall` instruction, which jumps to an address in an MSR
+rather than going through the IDT; the [privilege page](./privilege-levels-and-protection.md) covers it.
 
-## What gets pushed, and by whom
+## Masking interrupts
 
-When the CPU transfers control, it pushes a fixed-format frame onto the (possibly newly switched-to)
-stack before the handler's first instruction runs. On x86-64 that hardware-pushed frame is: `SS`,
-`RSP`, `RFLAGS`, `CS`, `RIP` — always, in that order — and, for a defined subset of vectors (`#GP`,
-`#PF`, `#DF`, and several others), an **error code** just below `RIP`, giving the handler machine-
-readable detail about *why* (for `#PF`, whether the access was a read or write, present or not-present,
-user or supervisor). Vectors that don't define an error code push none; the handler's entry stub has
-to know, per vector, whether one is present, because the hardware gives no runtime tag for it.
+`RFLAGS.IF` gates maskable external interrupts: `cli` clears it, `sti` sets it. While IF is 0, the
+interrupt controller holds pending interrupts and delivers them once IF is set again. Kernels use
+this for short sections that must not be interrupted on this core. Exceptions are not affected by IF
+(a fault cannot be postponed: the instruction cannot proceed), and NMIs ignore it by design.
 
-Everything past that fixed frame is software's problem. The general-purpose registers, SSE/AVX state,
-segment selectors beyond `CS`/`SS` — none of it is hardware-saved on exception entry. Every kernel's
-low-level entry stub (Linux's per-vector assembly trampolines, for instance) has to save that context
-onto the stack itself, by hand, before calling into any C handler that might clobber it, and restore
-it symmetrically just before `IRET`. `IRET` itself pops exactly the fields the hardware pushed and
-resumes execution at the saved `CS:RIP` — which, for a fault, is the instruction that faulted, and for
-a trap, is the instruction after the one that trapped.
+## Worked example: a demand-paged load
 
-## Masking
+<Walkthrough title="One page fault, start to finish" accent="amber">
+  <Step title="The load faults">
 
-`RFLAGS.IF` (the interrupt flag) is a single bit that gates whether the CPU accepts external, maskable
-interrupts at all; `CLI` clears it and `STI` sets it. While `IF` is clear, the CPU does not vector to
-maskable interrupt sources — it does not drop them either. A pending interrupt is held by the interrupt
-controller and delivered the moment `IF` is set again (or immediately, if it's already pending when
-`STI` executes). This is why kernels bracket short critical sections with `CLI`/`STI`: not to make an
-interrupt disappear, but to guarantee it can't interleave with code that isn't safe to preempt, at the
-cost of it being *delayed*, never lost.
+`mov rax, [rbx]` with `rbx` pointing into a page the kernel has not loaded yet. The page-table entry
+has its present bit clear. The CPU writes the address to <StepChange>CR2</StepChange> and raises vector 14.
 
-Two categories are deliberately outside `IF`'s control. **NMI** — the row that got its own line in the
-taxonomy above — exists specifically for conditions a kernel must never be able to accidentally defer:
-watchdog timeouts, certain hardware error reports. And CPU-detected exceptions (faults, traps, aborts)
-aren't "masked" by `IF` in the first place; `IF` only gates the asynchronous, externally-generated
-class. A `#GP` fires the instant the offending instruction is attempted regardless of `IF`'s state,
-because deferring it would mean letting an invalid instruction's effects stand.
+  </Step>
+  <Step title="Hardware entry">
 
-## arm64
+CPL 3 to 0: switch to the kernel stack, push SS, RSP, RFLAGS, CS, RIP (the address of the `mov`),
+and an error code with <StepChange>P = 0, W = 0, U = 1</StepChange>: not present, read, from user mode.
 
-:::note
-arm64's exception model is organized differently from x86-64's flat, 256-entry vector table. Instead
-of one vector per specific exception, the vector table (pointed to by `VBAR_ELn`) has a small, fixed
-number of entries — indexed by **exception category** (synchronous, IRQ, FIQ, SError) crossed with
-**origin** (same exception level or lower, and which stack pointer was in use). A synchronous
-exception taken at EL1 from EL0 lands at one fixed offset regardless of whether it was a page fault, an
-undefined instruction, or a system call (`SVC`) — the handler then reads the **`ESR_ELn`** (Exception
-Syndrome Register) to find out which one it actually was and why, rather than that distinction being
-baked into which vector slot fired. Interrupt *sources* work the same way one level further out: the
-CPU vectors generically to the IRQ or FIQ entry, and the handler queries the **GIC** (Generic Interrupt
-Controller) to find out which specific peripheral is asserting. It's the same underlying idea as
-x86-64's IDT — a small table of privileged-code-controlled entry points that user code can trigger but
-not redirect — organized around category-then-syndrome instead of one slot per cause.
-:::
+  </Step>
+  <Step title="Kernel handler">
 
-## The fault path, end to end
+Reads CR2 and the error code, finds the address belongs to the process's mapped file, reads the page
+in, and sets the PTE <StepChange>present</StepChange>.
 
-```mermaid
-sequenceDiagram
-    participant I as Instruction stream
-    participant C as CPU
-    participant V as Vector table
-    participant H as Handler
+  </Step>
+  <Step title="Return">
 
-    I->>C: execute instruction (e.g. load from unmapped page)
-    C->>C: instruction cannot complete — fault detected
-    C->>V: index table with vector number (#PF)
-    V-->>C: handler address + required privilege level
-    C->>C: switch stack, push SS/RSP/RFLAGS/CS/RIP + error code
-    C->>H: jump to handler at ring 0
-    H->>H: inspect error code, repair the condition (e.g. map the page)
-    H->>C: IRET
-    C->>I: same instruction re-executes — now succeeds
-```
+`iretq` restores RIP to the `mov`. It executes again, the translation now succeeds, and `rax` gets
+the value. The program saw nothing but a slow load.
 
-*A fault, from the instruction that could not complete to the instruction re-executing successfully.*
+  </Step>
+</Walkthrough>
 
----
+The Linux code for this path is traced in [The Life of a Page Fault](../../linux/02-guided-traces/the-life-of-a-page-fault.md).
 
-[The Life of a Page Fault](../../linux/02-guided-traces/the-life-of-a-page-fault.md) walks this exact
-path through real Linux kernel code — the fault this page describes in the abstract, traced from
-`#PF` to a repaired page table. [Hardware the Kernel Assumes](../../linux/00-overview/hardware-the-kernel-assumes.md)
-covers what else the kernel takes for granted about the hardware it runs on.
+## Arm64: fewer vectors, a syndrome register
+
+AArch64 does not have one vector per cause. The table at `VBAR_ELn` has 16 entries, indexed by type
+(synchronous, IRQ, FIQ, SError) and by where the exception came from (current level using SP_EL0, current level using SP_ELx,
+lower level in AArch64, lower level in AArch32). A synchronous handler reads **`ESR_ELn`** (Exception Syndrome Register) to learn the cause:
+data abort, undefined instruction, `SVC` system call. External interrupts arrive as IRQ or FIQ and
+the handler asks the **GIC** (Generic Interrupt Controller) which device it was.
+
+## Misconceptions
+
+- **"Traps and faults are the same."** The difference is the saved RIP. A fault re-runs the
+  instruction; a trap continues after it.
+- **"Masking interrupts drops them."** They are delayed until IF is set again.
+- **"A page fault is an error."** Most are routine: demand paging, copy-on-write, stack growth.
+
+## Recall
+
+<Arrange title="Match each event to its class" slots={["Page not present", "int3", "Double fault", "Network card receives a packet"]} items={["Fault: re-run the instruction", "Trap: continue after it", "Abort: not restartable", "Interrupt: asynchronous"]} />
+
+<Recall
+  invariant="Every event is a vector into a kernel-owned table; the hardware saves a small frame and the saved RIP decides whether the instruction re-runs (fault) or not (trap, interrupt)."
+  costs={[["x86-64 IDT", "256 vectors; 0 to 31 CPU exceptions"], ["Hardware-saved state", "SS, RSP, RFLAGS, CS, RIP (+ error code)"], ["Masked interrupt", "delayed, not lost"]]}
+  reachFor="Explaining how demand paging, debuggers, and preemptive scheduling get control from a running program."
+  trap="Assuming the CPU saves all registers on an exception. It saves five; the kernel's entry code saves the rest." />
 
 ## References
 
-- Intel, *Intel 64 and IA-32 Architectures Software Developer's Manual*, Vol. 3A, Chapter 6,
-  "Interrupt and Exception Handling" — the authority for the IDT, the hardware-pushed frame, and the
-  fault/trap/abort classification of every vector.
-  [intel.com](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html)
-- Arm, [Armv8-A Architecture Reference Manual](https://developer.arm.com/documentation/ddi0487/latest)
-  — see "Exception model" for `VBAR_ELn`, `ESR_ELn`, and how arm64's vectoring differs from x86-64's.
-- OSDev Wiki, [Exceptions](https://wiki.osdev.org/Exceptions) — a per-vector quick reference (number,
-  mnemonic, whether it pushes an error code, fault vs. trap vs. abort).
+- Intel SDM Vol. 3A, chapter 6 "Interrupt and Exception Handling": IDT, vector table with classes and error codes, 64-bit stack frame, IF and NMI.
+- Arm, [Arm Architecture Reference Manual for A-profile](https://developer.arm.com/documentation/ddi0487/latest): exception model, `VBAR_ELn`, `ESR_ELn`.
+- OSDev Wiki, [Exceptions](https://wiki.osdev.org/Exceptions): per-vector quick reference.
+
+## Related Pages
+
+- [Hardware the Kernel Assumes](../../linux/00-overview/hardware-the-kernel-assumes.md): the Linux view of these mechanisms.
+- [Interrupt Controllers](../buses-and-io/interrupt-controllers.md): how a device's signal becomes a vector.
