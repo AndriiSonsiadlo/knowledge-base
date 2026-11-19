@@ -148,7 +148,7 @@ The hardware wraps either way. What a *language* does with that wrap is a separa
 | Java | No unsigned `int` type | Defined: wraps (JLS §15.18.2) |
 | Python | Integers are arbitrary precision: no overflow | Same |
 
-C++20 made the *representation* two's complement (P1236R1, [basic.fundamental]) but kept signed
+C++20 made the *representation* two's complement (P1236R1, [basic.fundamental], with the modulo rule in [conv.integral]) but kept signed
 overflow undefined, so optimizers can keep assuming `i + 1 > i`. Conversions that do not fit, on
 the other hand, became defined: since C++20, `static_cast<int8_t>(200)` is −56 (the value modulo
 2^8), where before it was implementation-defined.
@@ -205,7 +205,10 @@ The last line is the classic loop bug: `for (size_t i = 0; i < v.size() - 1; ++i
   fit; use `lo + (hi - lo) / 2` or C++20 `std::midpoint`. This bug sat in the JDK's binary search
   for years ([binary search](../algorithms/searching/binary-search.md) has the details).
 - **Promotion before shifting.** `uint8_t p = 0x80; p << 24` promotes `p` to `int` and shifts a 1
-  into the sign bit; in C and before C++20 that is undefined. Cast to `uint32_t` first.
+  into the sign bit. That is undefined in C (C99 through C23, 6.5.7). In C++14 and C++17 (and C++11
+  after defect report CWG 1457) the value fits the corresponding unsigned type, so it is converted to
+  `int`, an implementation-defined conversion; since C++20 it is fully defined (modulo 2^32,
+  [expr.shift]). Cast to `uint32_t` first.
 - **Right-shifting a negative value.** Since C++20 `>>` on a signed value is an arithmetic shift
   (rounds toward minus infinity: `-5 >> 1` is −3, while `-5 / 2` is −2). Before C++20 and in C it is
   implementation-defined.
