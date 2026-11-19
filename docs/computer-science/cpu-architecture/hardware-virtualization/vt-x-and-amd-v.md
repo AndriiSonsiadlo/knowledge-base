@@ -97,9 +97,8 @@ event and follow it; the timeline shows which world owns the CPU.
 ## Why exits are what matters
 
 An exit is a world switch: dozens of state fields saved and loaded, different page tables, the
-pipeline drained. An Intel tuning article characterizes one transition, approximately, as costing
-"hundreds or thousands of cycles" (no specific microarchitecture given), and
-the hypervisor's handler runs on top of that. Mitigations for speculative-execution attacks added
+pipeline drained, and the hypervisor's handler runs on top of that. The exact cost depends on the
+microarchitecture and is not given here. Mitigations for speculative-execution attacks added
 more work per transition. So most later virtualization features exist to **avoid** exits rather
 than speed them up:
 
@@ -131,7 +130,7 @@ Host Extensions, Armv8.1) lets a host kernel such as Linux with KVM run at EL2 d
 
 <Recall
   invariant="The guest runs in non-root ring 0 natively; only events the hypervisor configured in the VMCS/VMCB cause a VM exit."
-  costs={[["Non-exiting instruction", "native"], ["VM exit and re-entry", "hundreds to thousands of cycles (Intel), plus the handler"], ["CPUID on Intel", "always exits"]]}
+  costs={[["Non-exiting instruction", "native"], ["VM exit and re-entry", "a full world switch, plus the handler"], ["CPUID on Intel", "always exits"]]}
   reachFor="Explaining where VM overhead comes from, and why features like EPT and posted interrupts exist."
   trap="Measuring a VM's speed by its instruction mix. Count its exits instead." />
 
@@ -139,7 +138,6 @@ Host Extensions, Armv8.1) lets a host kernel such as Linux with KVM run at EL2 d
 
 - Intel SDM Vol. 3C, chapters on VMX: VMCS layout, VM entry and exit, exit reasons, instructions that cause exits unconditionally.
 - [AMD64 Architecture Programmer's Manual](https://www.amd.com/en/support/tech-docs/amd64-architecture-programmers-manual-volumes-1-5) Vol. 2, chapter "Secure Virtual Machine": VMCB, `VMRUN`, intercepts.
-- Intel, ["Improving Performance of VM Workloads by Optimizing Poll Time"](https://www.intel.com/content/www/us/en/developer/articles/technical/improving-performance-vm-workloads-opt-poll-time.html): the "hundreds or thousands of cycles" figure.
 - K. Adams and O. Agesen, ["A Comparison of Software and Hardware Techniques for x86 Virtualization"](https://dl.acm.org/doi/10.1145/1168857.1168860), ASPLOS 2006.
 - Arm, [Arm Architecture Reference Manual for A-profile architecture](https://developer.arm.com/documentation/ddi0487/latest): EL2, stage 2 translation, VHE.
 
