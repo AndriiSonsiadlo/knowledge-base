@@ -122,7 +122,7 @@ with large host pages is one of the most effective VM performance settings.
 ## References
 
 - R. Bhargava, B. Serebrin, F. Spadini, S. Manne, ["Accelerating Two-Dimensional Page Walks for Virtualized Systems"](https://dl.acm.org/doi/10.1145/1346281.1346286), ASPLOS 2008.
-- Intel SDM Vol. 3C, chapter 29 "VMX Support for Address Translation": EPT.
+- Intel SDM Vol. 3C, chapter "VMX Support for Address Translation": EPT.
 - [AMD64 Architecture Programmer's Manual](https://www.amd.com/en/support/tech-docs/amd64-architecture-programmers-manual-volumes-1-5) Vol. 2, section 15.25 "Nested Paging".
 
 ## Related Pages
