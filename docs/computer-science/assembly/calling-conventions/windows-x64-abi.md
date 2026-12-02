@@ -58,8 +58,9 @@ Type a parameter list and compare where each argument lands:
   }}
 </Simulator>
 
-With the default list, System V uses five integer registers, two vector registers and one stack slot;
-Windows uses four registers and puts four arguments on the stack.
+With the default list, System V uses all six integer registers and two vector registers and puts
+nothing on the stack; Windows uses four registers and puts four arguments on the stack. Add a ninth
+parameter to see System V spill too.
 
 ## Shadow space: 32 bytes the caller always reserves
 

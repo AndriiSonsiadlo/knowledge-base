@@ -1,0 +1,9 @@
+{
+  "label": "Serial Buses",
+  "position": 7,
+  "link": {
+    "type": "generated-index",
+    "slug": "/computer-science/buses-and-io/serial-buses",
+    "description": "The three board-level serial buses, one at a time: UART frames, SPI clock modes, and I2C addressing with acknowledgements."
+  }
+}

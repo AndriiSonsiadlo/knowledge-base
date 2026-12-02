@@ -109,7 +109,7 @@ for (Node* node = head; node != nullptr; node = node->next) {
 ```
 
 This is the same locality-of-reference idea that drives CPU cache performance (see
-[CPU Caches](./cpu-caches.md)), one level higher up: poor locality costs you both cache misses *and*
+[CPU Caches](./cpu-caches/cache-lines-and-locality.md)), one level higher up: poor locality costs you both cache misses *and*
 TLB misses.
 
 ## Edge Cases & Pitfalls
@@ -152,7 +152,7 @@ TLB pressure even when the CPU cache hit rate looks fine.
 
 ## Related Pages
 
-- [CPU Caches](./cpu-caches.md)
+- [CPU Caches](./cpu-caches/cache-lines-and-locality.md)
 - [Operating Systems](/knowledge-base/docs/computer-science/operating-systems)
 - [The TLB and Address-Translation Hardware](./tlb-and-address-translation-hardware.md) — the cache
   that makes paying this walk's cost on every access unnecessary.

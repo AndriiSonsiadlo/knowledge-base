@@ -13,7 +13,7 @@ everything else: because element `i` lives at `base + i × element_size`, indexi
 multiply-and-add — genuinely $O(1)$, with no search involved.
 
 It is also the reason arrays are the default choice far more often than their complexity table
-suggests. Contiguity is exactly what the [memory hierarchy](../../memory-hierarchy/cpu-caches.md) is
+suggests. Contiguity is exactly what the [memory hierarchy](../../memory-hierarchy/cpu-caches/cache-lines-and-locality.md) is
 built to reward.
 
 ## Core Concepts
@@ -301,4 +301,4 @@ survives in every language.
 
 - [Linked Lists](./linked-lists.md) — the contrasting layout, and when it actually wins.
 - [Common Complexities](../complexity/common-complexities.md) — where the amortized-$O(1)$ argument is developed.
-- [CPU Caches](../../memory-hierarchy/cpu-caches.md) — why contiguity is worth so much more than the operation counts imply.
+- [CPU Caches](../../memory-hierarchy/cpu-caches/cache-lines-and-locality.md) — why contiguity is worth so much more than the operation counts imply.

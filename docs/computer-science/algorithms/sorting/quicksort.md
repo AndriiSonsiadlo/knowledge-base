@@ -125,7 +125,7 @@ sorted) and `[8, 5]`, which the same partition process reduces to `[5, 8]` on it
 
 - **In place.** No $O(n)$ buffer, and no allocation in the hot path.
 - **Excellent locality.** Partitioning is two sequential scans converging on each other, which the
-  [prefetcher](../../memory-hierarchy/cpu-caches.md) handles perfectly. Mergesort's merges are also
+  [prefetcher](../../memory-hierarchy/cpu-caches/cache-lines-and-locality.md) handles perfectly. Mergesort's merges are also
   sequential but write to a separate buffer, doubling memory traffic.
 - **Tight inner loop.** A comparison, a conditional swap, and a pointer bump.
 

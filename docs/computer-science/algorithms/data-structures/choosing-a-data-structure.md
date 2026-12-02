@@ -35,7 +35,7 @@ Average case, with worst case in parentheses where it differs materially:
 It counts *operations*, treating every memory access as equally expensive. On real hardware they are
 not: a sequential array scan can outrun a linked-list traversal of the same length by an order of
 magnitude, because one prefetches perfectly and the other chases pointers into
-[cache](../../memory-hierarchy/cpu-caches.md) misses. Use the table to rule structures out, then
+[cache](../../memory-hierarchy/cpu-caches/cache-lines-and-locality.md) misses. Use the table to rule structures out, then
 measure. The worked trace below makes that gap concrete for one workload.
 :::
 

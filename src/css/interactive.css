@@ -257,7 +257,7 @@
 }
 
 .kb-tr__stage--code > .kb-tr__code {
-  grid-row: 1 / span 3;
+  grid-row: 1 / span 99;
 }
 
 .markdown .kb-tr ol.kb-tr__code,

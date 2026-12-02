@@ -58,7 +58,7 @@ Two columns deserve reading twice.
 Two things the table cannot show:
 
 - **Interrupt capacity and priority resolution vary widely.** Armv6-M cores (M0, M0+) and the Armv8-M Baseline M23 support up to 32 interrupts with **4 priority levels**; M3, M4 and M7 support up to 240 interrupts with 8 to 256 priority levels; M33 and M55 go to 480. On any given chip the vendor implements fewer than the maximum. The STM32F411 wires up "52 maskable interrupt channels" and implements "16 programmable priority levels (4 bits of interrupt priority are used)" (RM0383 Rev 4, §10.1.1).
-- **Cache and tightly-coupled memory arrive with the M7.** Arm's Cortex-M7 page lists an optional 0–64 KB instruction cache, 0–64 KB data cache, and up to 16 MB each of instruction and data TCM. That is a real performance jump and a real determinism problem at the same time; [CPU Caches](../../computer-science/memory-hierarchy/cpu-caches.md) covers the mechanism, and the DMA-versus-cache coherency trap it creates is a later folder's subject.
+- **Cache and tightly-coupled memory arrive with the M7.** Arm's Cortex-M7 page lists an optional 0–64 KB instruction cache, 0–64 KB data cache, and up to 16 MB each of instruction and data TCM. That is a real performance jump and a real determinism problem at the same time; [CPU Caches](../../computer-science/memory-hierarchy/cpu-caches/cache-lines-and-locality.md) covers the mechanism, and the DMA-versus-cache coherency trap it creates is a later folder's subject.
 
 ## Reading a part number
 

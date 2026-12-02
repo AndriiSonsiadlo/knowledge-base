@@ -211,7 +211,7 @@ int main() {
 :::warning[Heapsort is the slowest $O(n \log n)$ sort in practice]
 Its complexity is excellent and its constant factor is not. `sift_down` jumps between indices `i`,
 `2i+1` and `2i+2` — locations that grow exponentially far apart, so each level of a sift is a fresh
-[cache miss](../../memory-hierarchy/cpu-caches.md). Quicksort's partition scans memory sequentially
+[cache miss](../../memory-hierarchy/cpu-caches/cache-lines-and-locality.md). Quicksort's partition scans memory sequentially
 and mergesort's merges are also sequential; heapsort's access pattern is nearly the worst possible.
 
 On typical in-memory arrays it commonly runs 2–3× slower than quicksort despite identical asymptotic

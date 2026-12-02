@@ -114,7 +114,7 @@ for (int i = 0; i < n; ++i) {
 ```
 
 This is the DRAM-level version of the same locality principle that motivates CPU caches (see
-[CPU Caches](./cpu-caches.md)): sequential, predictable access patterns let both the cache hierarchy
+[CPU Caches](./cpu-caches/cache-lines-and-locality.md)): sequential, predictable access patterns let both the cache hierarchy
 *and* the DRAM row buffer do their job well.
 
 ## Edge Cases & Pitfalls
@@ -160,5 +160,5 @@ very large, high-density server memory configurations.
 
 ## Related Pages
 
-- [CPU Caches](./cpu-caches.md)
+- [CPU Caches](./cpu-caches/cache-lines-and-locality.md)
 - [Storage: HDD, SSD & NVMe](/knowledge-base/docs/computer-science/storage)

@@ -238,7 +238,7 @@ Step-through animator for an algorithm working on an array: play, pause, step, s
 ```
 
 - Frame fields: `cells` (values), `marks` (index to pointer label shown under the cell), `active` (highlighted indices), `done` (settled), `range` (`[lo, hi]`; cells outside fade), `vars` (name/value chips), `note` (required in practice: it is the text alternative).
-- Machine-level traces: `code={["push rbp", ...]}` shows a listing beside the cells and each frame's `line` (0-based) marks the instruction just executed; `layout="column"` stacks the cells top to bottom (a call stack with high addresses on top); `labels` (Trace prop, or per frame) replaces the index captions, e.g. with addresses. Registers go in `vars`.
+- Machine-level traces: `code={["push rbp", ...]}` shows a listing beside the cells and each frame's `line` (0-based) marks the instruction just executed (per frame, not inherited: a frame without `line` shows no highlight, and the same holds for `marks` and `vars`); `layout="column"` stacks the cells top to bottom (a call stack with high addresses on top); `labels` (Trace prop, or per frame) replaces the index captions, e.g. with addresses. Registers go in `vars`.
 - Use for sorting, searching, two pointers, sliding window, stacks, heaps-as-arrays. Use `<Walkthrough>` instead when each step needs prose, code, or a diagram.
 
 ### `<Simulator>` and `<SimBars>`

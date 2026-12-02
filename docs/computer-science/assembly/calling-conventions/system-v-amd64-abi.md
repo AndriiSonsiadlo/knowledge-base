@@ -232,7 +232,7 @@ current stack and would overwrite whatever sits below `rsp`.
 
 ## Recall
 
-<Arrange title="Match the register to its System V role" slots={["1st integer argument", "4th integer argument", "1st floating-point argument", "Integer return value", "Callee-saved", "Caller-saved scratch, no argument"]} items={["rdi", "rcx", "xmm0", "rax", "rbx", "r11"]} />
+<Arrange title="Match the register to its System V role" slots={["1st integer argument", "4th integer argument", "1st floating-point argument", "Integer return value", "Callee-saved", "Caller-saved, not used for arguments or the return value"]} items={["rdi", "rcx", "xmm0", "rax", "rbx", "r11"]} />
 
 <Recall
   invariant="Integer args rdi, rsi, rdx, rcx, r8, r9; FP args xmm0-7, counted separately; return in rax/xmm0. Callee saves rbx, rbp, r12-r15."

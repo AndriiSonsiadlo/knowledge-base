@@ -280,7 +280,7 @@ not a standard requirement.
 
 :::tip[Rust's `BTreeMap` choice is the interesting one]
 `BTreeMap` uses a B-tree in **memory**, one level down the hierarchy from disk — here the "page" is a
-[cache line](../../memory-hierarchy/cpu-caches.md), and packing many keys per node turns one cache miss
+[cache line](../../memory-hierarchy/cpu-caches/cache-lines-and-locality.md), and packing many keys per node turns one cache miss
 into a many-way search step instead of two, per the
 [Rust documentation](https://doc.rust-lang.org/std/collections/struct.BTreeMap.html)'s own rationale.
 :::

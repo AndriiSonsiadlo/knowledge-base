@@ -112,19 +112,29 @@ int sum_array(const int *arr, int n) {
 }
 ```
 
-Step through the `-O2` code with `arr = {5, 1, 4}` and `n = 3`. The cells are the array; `rdi`
-walks along it as a pointer and `rdx` holds the end address.
+Step through the `-O2` code with `arr = {5, 1, 4}` and `n = 3`, one instruction per step. The cells
+are the array; `rdi` walks along it as a pointer, and `rdx` holds the address one past the cell
+marked `last`.
 
-<Trace title="sum_array at -O2, n = 3" accent="green" code={["4:  test esi,esi", "6:  jle  30", "8:  movsxd rsi,esi", "b:  xor  eax,eax", "d:  lea  rdx,[rdi+rsi*4]", "20: add  eax,DWORD PTR [rdi]", "22: add  rdi,0x4", "26: cmp  rdi,rdx", "29: jne  20", "2b: ret"]} frames={[
-  { cells: [5, 1, 4], marks: { 0: "rdi" }, line: 0, vars: { n: 3, eax: "?" }, note: "test esi,esi sets flags from n. n = 3 is positive." },
-  { line: 1, note: "jle 30 is not taken: the loop runs at least once. This guard is the for-condition checked before the first pass." },
-  { line: 3, vars: { n: 3, eax: 0 }, note: "xor eax,eax: total = 0 (after sign-extending n into rsi)." },
-  { line: 4, marks: { 0: "rdi", 2: "rdx-4" }, vars: { n: 3, eax: 0 }, note: "lea rdx,[rdi+rsi*4]: rdx = &arr[n], one past the last element. The index i has disappeared; the pointer is the counter." },
-  { line: 5, active: [0], vars: { n: 3, eax: 5 }, note: "Body: total += *rdi, which is arr[0] = 5." },
-  { line: 6, marks: { 1: "rdi", 2: "rdx-4" }, note: "add rdi,4: advance one int." },
-  { line: 8, active: [1], done: [0], marks: { 1: "rdi", 2: "rdx-4" }, vars: { n: 3, eax: 6 }, note: "cmp and jne 20 jump backward: that backward edge is what makes this a loop. Next pass adds arr[1]: total = 6." },
-  { line: 8, active: [2], done: [0, 1], marks: { 2: "rdi, rdx-4" }, vars: { n: 3, eax: 10 }, note: "Third pass adds arr[2]: total = 10. rdi advances to rdx." },
-  { line: 9, done: [0, 1, 2], marks: {}, vars: { n: 3, eax: 10 }, note: "rdi == rdx, so jne falls through and ret returns 10 in eax." },
+<Trace title="sum_array at -O2, n = 3, one instruction per step" accent="green" code={["4:  test esi,esi", "6:  jle  30", "8:  movsxd rsi,esi", "b:  xor  eax,eax", "d:  lea  rdx,[rdi+rsi*4]", "20: add  eax,DWORD PTR [rdi]", "22: add  rdi,0x4", "26: cmp  rdi,rdx", "29: jne  20", "2b: ret", "30: xor  eax,eax", "32: ret"]} frames={[
+  { cells: [5, 1, 4], marks: {"0": "rdi"}, active: [], line: 0, vars: {"n": 3, "eax": "?"}, note: "test esi,esi sets flags from n. n = 3 is positive." },
+  { marks: {"0": "rdi"}, active: [], line: 1, vars: {"n": 3, "eax": "?"}, note: "jle 30 is not taken. Had n been 0 or negative it would jump to 30: and return 0 without entering the loop: the for-condition checked before the first pass." },
+  { marks: {"0": "rdi"}, active: [], line: 2, vars: {"n": 3, "eax": "?"}, note: "movsxd rsi,esi: sign-extend n to 64 bits for address arithmetic." },
+  { marks: {"0": "rdi"}, active: [], line: 3, vars: {"n": 3, "eax": 0}, note: "xor eax,eax: total = 0." },
+  { marks: {"0": "rdi", "2": "last"}, active: [], line: 4, vars: {"n": 3, "eax": 0}, note: "lea rdx,[rdi+rsi*4]: rdx = &arr[3], one past the last element. The index i has disappeared; the pointer is the counter." },
+  { marks: {"0": "rdi", "2": "last"}, active: [0], done: [], line: 5, vars: {"n": 3, "eax": 5}, note: "add eax,[rdi]: total += arr[0] = 5, so total = 5." },
+  { marks: {"1": "rdi", "2": "last"}, active: [], done: [0], line: 6, vars: {"n": 3, "eax": 5}, note: "add rdi,4: rdi now points at arr[1]." },
+  { marks: {"1": "rdi", "2": "last"}, active: [], done: [0], line: 7, vars: {"n": 3, "eax": 5}, note: "cmp rdi,rdx: not equal yet." },
+  { marks: {"1": "rdi", "2": "last"}, active: [], done: [0], line: 8, vars: {"n": 3, "eax": 5}, note: "jne 20 jumps backward to the body. That backward edge is what makes this a loop." },
+  { marks: {"1": "rdi", "2": "last"}, active: [1], done: [0], line: 5, vars: {"n": 3, "eax": 6}, note: "add eax,[rdi]: total += arr[1] = 1, so total = 6." },
+  { marks: {"2": "rdi, last"}, active: [], done: [0, 1], line: 6, vars: {"n": 3, "eax": 6}, note: "add rdi,4: rdi now points at arr[2]." },
+  { marks: {"2": "rdi, last"}, active: [], done: [0, 1], line: 7, vars: {"n": 3, "eax": 6}, note: "cmp rdi,rdx: not equal yet." },
+  { marks: {"2": "rdi, last"}, active: [], done: [0, 1], line: 8, vars: {"n": 3, "eax": 6}, note: "jne 20 jumps backward to the body. That backward edge is what makes this a loop." },
+  { marks: {"2": "rdi, last"}, active: [2], done: [0, 1], line: 5, vars: {"n": 3, "eax": 10}, note: "add eax,[rdi]: total += arr[2] = 4, so total = 10." },
+  { marks: {}, active: [], done: [0, 1, 2], line: 6, vars: {"n": 3, "eax": 10}, note: "add rdi,4: rdi now equals rdx, one past the last element." },
+  { marks: {}, active: [], done: [0, 1, 2], line: 7, vars: {"n": 3, "eax": 10}, note: "cmp rdi,rdx: equal: ZF = 1." },
+  { marks: {}, active: [], done: [0, 1, 2], line: 8, vars: {"n": 3, "eax": 10}, note: "jne falls through: the loop is over." },
+  { marks: {}, active: [], done: [0, 1, 2], line: 9, vars: {"n": 3, "eax": 10}, note: "ret returns total = 10 in eax." },
 ]} />
 
 The `-O0` version keeps `i` and is more literal, but has the same skeleton: a `jmp` forward to the
@@ -179,6 +189,8 @@ the case set into a **bit mask**:
 21: cmp  edi,0x2
 24: setne al
 27: lea  eax,[rax+rax*2+0x1c]   ; 28 + 3 * (month != 2): 28 or 31
+2b: ret
+2c: nop  DWORD PTR [rax+0x0]  ; padding so the next block starts at 0x30
 30: mov  eax,0x1f        ; default: 31
 35: ret
 ```

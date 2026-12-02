@@ -186,7 +186,7 @@ hides.
   algorithms take this to its absurd conclusion, beating everything asymptotically at input sizes
   exceeding the number of atoms in the universe.
 - **Memory access is not $O(1)$ on real hardware.** The model assumes uniform-cost memory. Actual
-  machines have a [cache hierarchy](../../memory-hierarchy/cpu-caches.md) spanning two orders of
+  machines have a [cache hierarchy](../../memory-hierarchy/cpu-caches/cache-lines-and-locality.md) spanning two orders of
   magnitude in latency, which is why a "worse" algorithm with sequential access often wins at n where
   the table above says it should lose.
 - **The named algorithm is not the only route to its class.** Several unrelated algorithms share a

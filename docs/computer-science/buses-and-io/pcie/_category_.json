@@ -1,0 +1,9 @@
+{
+  "label": "PCI Express",
+  "position": 5,
+  "link": {
+    "type": "generated-index",
+    "slug": "/computer-science/buses-and-io/pcie",
+    "description": "PCIe from the top down: the tree software enumerates, the packets and lanes that carry it, and the BARs and MSI writes a driver uses."
+  }
+}

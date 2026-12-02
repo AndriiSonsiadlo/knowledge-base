@@ -15,7 +15,7 @@ The mental model: **a determinism killer is any mechanism whose duration depends
 [Interrupt Latency](./interrupt-latency.md) enumerates the contributors to the delay before a handler starts — instruction completion, stacking, vector fetch, flash wait states, higher-priority preemption and your own critical sections. This page is the other half of that picture and does not repeat the list. It asks a different question of each mechanism: **what does it do to the worst case specifically, and can that be bounded?**
 
 :::info[Prerequisites]
-[Worst-Case Execution Time](./wcet.md) establishes why the maximum matters and why measurement cannot establish it — this page is the catalogue of reasons the measured maximum and the true maximum diverge. [Interrupt Latency](./interrupt-latency.md) owns the latency chain itself. [CPU Caches](../../computer-science/memory-hierarchy/cpu-caches.md) owns cache theory: lines, associativity, replacement policy, hit and miss costs.
+[Worst-Case Execution Time](./wcet.md) establishes why the maximum matters and why measurement cannot establish it — this page is the catalogue of reasons the measured maximum and the true maximum diverge. [Interrupt Latency](./interrupt-latency.md) owns the latency chain itself. [CPU Caches](../../computer-science/memory-hierarchy/cpu-caches/cache-lines-and-locality.md) owns cache theory: lines, associativity, replacement policy, hit and miss costs.
 :::
 
 ## The catalogue
@@ -111,7 +111,7 @@ If your part is a Cortex-M7 — STM32F7 or STM32H7 — you have real L1 instruct
 - The write-back data cache introduces a coherency problem with DMA that does not exist on this part at all. A DMA engine writing into a buffer the core has cached reads stale data; a core writing a descriptor that has not been cleaned to memory gives the DMA engine stale data. The remedies are cache maintenance operations at each handover, or marking the buffer region non-cacheable in the MPU. ST's AN4839 is written specifically about this.
 - Static WCET analysis becomes hard, because cache-state modelling is the expensive part of micro-architectural analysis.
 
-None of that applies to a NUCLEO-F411RE. If you are reading advice about `SCB_CleanDCache_by_Addr` and wondering why your DMA works without it, this is why. [CPU Caches](../../computer-science/memory-hierarchy/cpu-caches.md) covers how caches work; the point here is only which parts have them.
+None of that applies to a NUCLEO-F411RE. If you are reading advice about `SCB_CleanDCache_by_Addr` and wondering why your DMA works without it, this is why. [CPU Caches](../../computer-science/memory-hierarchy/cpu-caches/cache-lines-and-locality.md) covers how caches work; the point here is only which parts have them.
 
 ## Branch behaviour on this core
 
@@ -180,7 +180,7 @@ Point 4 is the one that gets argued about. Turning off the ART does not lower yo
 - [Interrupt Latency](./interrupt-latency.md) — the latency chain this page's mechanisms feed into, term by term.
 - [DMA](../05-peripherals-and-drivers/dma.md) — the FIFO and burst configuration that sets how long a competing master holds the bus.
 - [Static Memory and No `malloc`](../04-bare-metal-programming/static-memory-and-no-malloc.md) — the alternatives to the one determinism killer with no upper bound at all.
-- [CPU Caches](../../computer-science/memory-hierarchy/cpu-caches.md) — how caches work, for the Cortex-M7 parts where the cache rows of the table above apply.
+- [CPU Caches](../../computer-science/memory-hierarchy/cpu-caches/cache-lines-and-locality.md) — how caches work, for the Cortex-M7 parts where the cache rows of the table above apply.
 
 ## References
 

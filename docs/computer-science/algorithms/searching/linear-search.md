@@ -115,7 +115,7 @@ Below roughly 50–100 elements, a linear scan typically beats a binary search o
 reasons, none of them visible in the complexity:
 
 - **Sequential access.** The scan walks contiguous memory, so the
-  [prefetcher](../../memory-hierarchy/cpu-caches.md) has the next cache line ready before it is
+  [prefetcher](../../memory-hierarchy/cpu-caches/cache-lines-and-locality.md) has the next cache line ready before it is
   asked. Binary search jumps to the middle, then a quarter, then an eighth — each a likely cache
   miss.
 - **Branch prediction.** The loop's "keep going" branch is taken almost every iteration and predicts
@@ -246,4 +246,4 @@ int main() {
 
 - [Binary Search](./binary-search.md) — the logarithmic alternative, and what it demands in return.
 - [Hash Tables](../data-structures/hash-tables.md) — the usual fix when a linear search sits inside a loop.
-- [CPU Caches](../../memory-hierarchy/cpu-caches.md) — why the constant factors favour scanning at small sizes.
+- [CPU Caches](../../memory-hierarchy/cpu-caches/cache-lines-and-locality.md) — why the constant factors favour scanning at small sizes.

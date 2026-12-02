@@ -117,7 +117,7 @@ changes character somewhere around n = 10,000.
 Complexity analysis deliberately ignores the machine. That is its strength and its blind spot. Several results here only make sense in light of it:
 
 - **Binary search beats linear search asymptotically but not always in practice** on small arrays,
-  because linear search is [cache-friendly](../../memory-hierarchy/cpu-caches.md) and binary search
+  because linear search is [cache-friendly](../../memory-hierarchy/cpu-caches/cache-lines-and-locality.md) and binary search
   jumps around.
 - **Hash tables are $O(1)$ on paper** and can still be slow, for the same reason — see the load-factor
   curves on the [hash tables](../data-structures/hash-tables.md) page.

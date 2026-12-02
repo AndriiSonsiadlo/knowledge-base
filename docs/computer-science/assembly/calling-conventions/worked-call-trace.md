@@ -96,6 +96,7 @@ listing marks the instruction just executed; the column is the stack, highest ad
   { cells: ["return to libc"], labels: ["e0d8"], marks: {"0": "rsp"}, line: 6, vars: {"rip": "401146", "rsp": "e0d8", "rbp": "libc's", "edi": "4", "esi": "4", "eax": "25", "edx": "9"}, note: "main's epilogue: pop rbp. The stack is exactly as it was on entry." },
   { cells: ["libc's frame"], labels: ["e0e0"], marks: {"0": "rsp"}, line: 7, vars: {"rip": "libc", "rsp": "e0e0", "rbp": "libc's", "edi": "4", "esi": "4", "eax": "25", "edx": "9"}, note: "ret pops the return address into libc. main returns 25, the process exit status." },
 ]} />
+
 ## What the trace shows
 
 Four rules from the earlier pages appear in the trace:

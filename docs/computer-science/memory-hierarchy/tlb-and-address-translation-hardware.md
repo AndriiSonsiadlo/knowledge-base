@@ -36,7 +36,7 @@ again.
 
 ## Structure: levels, and separate I and D
 
-Like the data caches described in [CPU Caches](./cpu-caches.md), the TLB is not one flat table —
+Like the data caches described in [CPU caches](./cpu-caches/mapping-and-associativity.md), the TLB is not one flat table —
 it's a small hierarchy:
 
 - **L1** is split into an instruction TLB (iTLB) and a data TLB (dTLB), each with on the order of

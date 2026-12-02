@@ -12,7 +12,7 @@ draft: false
 How several caches holding the same line stay consistent, and why two unrelated variables in one line can destroy performance.
 
 This is a problem created by success. Private per-core caches, described in
-[CPU Caches](./cpu-caches.md), are exactly what makes multicore fast — each core gets its own fast
+[CPU Caches](./cpu-caches/cache-lines-and-locality.md), are exactly what makes multicore fast — each core gets its own fast
 local copy of the data it's using, instead of contending for one shared cache on every access. But
 the moment two cores cache the *same* line, they can disagree about what's in it, and nothing about
 that is automatically prevented. **Cache coherence** is the hardware protocol that makes the
@@ -150,7 +150,7 @@ top of the coherence protocol described here.
 
 ## Where this goes next
 
-- [CPU Caches](./cpu-caches.md) — cache organization itself: levels, associativity, and the
+- [CPU Caches](./cpu-caches/cache-lines-and-locality.md) — cache organization itself: levels, associativity, and the
   hit/miss path this protocol operates within.
 - [Atomic Operations in Hardware](../cpu-architecture/atomic-operations-in-hardware.md) — what an
   atomic instruction actually does to these states (acquiring a line in Exclusive/Modified and

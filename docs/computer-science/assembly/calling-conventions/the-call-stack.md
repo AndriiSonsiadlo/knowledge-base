@@ -64,7 +64,7 @@ register), `pop reg`, `call name`, `ret`, `mov reg, value`, `sub rsp, N`, `add r
 `;`. Addresses are illustrative, starting from `rsp = 0x1000`.
 
 <Simulator title="Stack builder" accent="green" params={[
-  { id: "prog", label: "Instructions", kind: "text", value: "mov rax, 42; push rax; push 7; pop rbx; call f; ret" },
+  { id: "prog", label: "Instructions", kind: "text", value: "mov rax, 42; push rax; push 7; pop rbx; pop rcx; call f; ret" },
 ]}>
   {({ prog }) => {
     const hex = (n) => `0x${n.toString(16)}`;
@@ -123,9 +123,15 @@ register), `pop reg`, `call name`, `ret`, `mov reg, value`, `sub rsp, N`, `add r
   }}
 </Simulator>
 
-Things to try: delete `pop rbx` and the `ret` returns to `7` instead of the caller. Add `push 1`
-before the `call` and the alignment rule complains. Add `sub rsp, 32` after `call f` and see the
-space a function reserves for its locals.
+The default program is balanced: two pushes, two pops (`pop` takes the newest value first, so
+`rbx` gets 7 and `rcx` gets 42), then a call and a return, leaving `rsp` back at `0x1000`. Things to
+try, each an edit to the default:
+
+- Replace `ret` with `sub rsp, 32`: the frame stops mid-call, showing the return address with
+  32 bytes reserved below it, the space a function takes for its locals.
+- Insert `push 1` before `call f`: `rsp` ends in `8` at the call and the alignment rule complains.
+- Replace `call f; ret` with `push 7; ret`: `ret` pops 7 into `rip` and jumps to address 7. A
+  buffer overflow that overwrites a return address does exactly this.
 
 ## The frame a function builds
 

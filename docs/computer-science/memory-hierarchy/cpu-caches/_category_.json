@@ -1,0 +1,9 @@
+{
+  "label": "CPU Caches",
+  "position": 3,
+  "link": {
+    "type": "generated-index",
+    "slug": "/computer-science/memory-hierarchy/cpu-caches",
+    "description": "How a cache stores lines, where an address may live, and what happens on a miss or a write."
+  }
+}

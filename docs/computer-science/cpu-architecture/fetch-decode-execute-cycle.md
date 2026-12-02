@@ -59,7 +59,7 @@ separate hardware doing a separate job.
 
 ## Worked example: three instructions
 
-The program below adds 5 to `rax` repeatedly until `rax` is not zero. Treat each row as one full trip
+The program below adds `rbx` to `rax` and loops back while the result is zero. Treat each row as one full trip
 around the cycle (a non-pipelined CPU). Encodings are from GNU `as`; addresses are offsets.
 
 ```text

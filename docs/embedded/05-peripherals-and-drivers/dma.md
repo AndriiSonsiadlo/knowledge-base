@@ -223,7 +223,7 @@ The stream-and-channel controller described here is specific to the STM32F2/F4/F
 - [ADC and DAC Drivers](./adc-and-dac-drivers.md) — the peripheral that makes DMA mandatory rather than optional, because a multi-channel sequence overruns a single data register within microseconds.
 - [The Anatomy of a Peripheral](./anatomy-of-a-peripheral.md) — the clock/reset/configure/enable sequence a stream follows, and the write-1-to-clear flag family `DMA_LIFCR` belongs to.
 - [Interrupt Handlers in C](../04-bare-metal-programming/interrupt-handlers-in-c.md) — what a half-transfer handler may and may not do, and how it shares state with the consumer safely.
-- [CPU Caches](../../computer-science/memory-hierarchy/cpu-caches.md) — the cache theory behind the M7 coherency problem this part does not have.
+- [CPU Caches](../../computer-science/memory-hierarchy/cpu-caches/cache-lines-and-locality.md) — the cache theory behind the M7 coherency problem this part does not have.
 
 ## References
 

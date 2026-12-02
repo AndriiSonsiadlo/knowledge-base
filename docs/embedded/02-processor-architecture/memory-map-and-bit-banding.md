@@ -15,7 +15,7 @@ Arm fixed the layout. Armv7-M divides the 4 GB into eight 0.5 GB partitions with
 This page covers what that map is, what "Normal", "Device" and "Strongly-ordered" actually promise, how ST populates the map on the STM32F411, and bit-banding — a Cortex-M3 and Cortex-M4 feature that is very commonly, and wrongly, described as a Cortex-M feature.
 
 :::info[Prerequisites]
-[Reading a Datasheet](../01-hardware-foundations/reading-a-datasheet.md) explains the division of labour between a datasheet, a reference manual and a programming manual, which is exactly the division this page's citations follow. [CPU Caches](../../computer-science/memory-hierarchy/cpu-caches.md) owns cache theory; the memory *types* below are the mechanism a Cortex-M uses instead of leaving that to a cache controller.
+[Reading a Datasheet](../01-hardware-foundations/reading-a-datasheet.md) explains the division of labour between a datasheet, a reference manual and a programming manual, which is exactly the division this page's citations follow. [CPU Caches](../../computer-science/memory-hierarchy/cpu-caches/cache-lines-and-locality.md) owns cache theory; the memory *types* below are the mechanism a Cortex-M uses instead of leaving that to a cache controller.
 :::
 
 ## The architectural address map
@@ -193,7 +193,7 @@ And the one that is not a fault at all, which makes it the worst: **bit-banding 
 - [Exceptions and the Vector Table](./exceptions-and-the-vector-table.md) — the one structure the hardware reads out of the Code region without being told to.
 - [The Cortex-M Family](./arm-cortex-m-profiles.md) — the per-core feature table this page's bit-banding row comes from.
 - [Reset and Boot Configuration](../01-hardware-foundations/reset-and-boot-configuration.md) — the `BOOT[1:0]` pins that decide what is aliased at address zero.
-- [CPU Caches](../../computer-science/memory-hierarchy/cpu-caches.md) — the cache behaviour the memory-type column is standing in for, and which becomes a real concern on Cortex-M7.
+- [CPU Caches](../../computer-science/memory-hierarchy/cpu-caches/cache-lines-and-locality.md) — the cache behaviour the memory-type column is standing in for, and which becomes a real concern on Cortex-M7.
 
 ## References
 
